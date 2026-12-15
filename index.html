@@ -1,33 +1,15 @@
 <!doctype html>
 <html lang="en">
-  <head> 
-    <meta charset="UTF-8" />
-    <script>
-      (function() {
-        try {
-          // Csak akkor hajtjuk végre, ha az URL tartalmazza a '/dashboard' útvonalat
-          if (window.location.pathname.startsWith('/dashboard')) {
-            var savedTheme = localStorage.getItem('theme');
-            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            var isDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
-
-            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-            document.documentElement.style.backgroundColor = isDark ? '#131314' : '#F8F9FA';
-          }
-        } catch (e) {
-          console.error("Témaváltó script hiba:", e);
-        }
-      })();
-    </script>
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-
-    <title>Cloudifiy.com</title>
+  <head>
     <script
-      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
       async
       defer
     ></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <title>App</title>
   </head>
   <body>
     <div id="root"></div>

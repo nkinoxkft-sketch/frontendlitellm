@@ -1,0 +1,222 @@
+/* =========================================================
+   login-card.css – LoginCard styles (Warm Graphite & Amber)
+   ========================================================= */
+
+.auth-card-abs,
+.auth-card-abs *,
+.auth-card-abs *::before,
+.auth-card-abs *::after {
+  box-sizing: border-box;
+}
+
+.auth-card-abs {
+  --auth-bg: var(--ct-surface, #19191d);
+  --auth-surface-2: var(--ct-surface-2, #212127);
+  --auth-text: var(--ct-ink, #f5f5f4);
+  --auth-muted: var(--ct-ink-muted, #a8a29e);
+  --auth-border: var(--ct-line, #2b2b33);
+  --auth-border-strong: var(--ct-line-strong, #3f3f4b);
+  --auth-accent: var(--ct-brand, #f59e0b);
+  --auth-accent-hover: #fbbf24;
+  --auth-accent-soft: var(--ct-brand-tint, rgba(245, 158, 11, 0.13));
+  --auth-dark: #140d02;
+
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  left: auto;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--auth-bg);
+  border: 1px solid var(--auth-border-strong);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  color: var(--auth-text);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  z-index: 60;
+}
+
+/* Header */
+.auth-header {
+  margin-bottom: 16px;
+}
+
+.auth-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--auth-text);
+}
+
+/* Google login */
+.auth-social {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.social-btn.google-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid var(--auth-border-strong);
+  border-radius: 12px;
+  background: var(--auth-surface-2);
+  color: var(--auth-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.social-btn.google-btn:hover {
+  background: #282830;
+  border-color: var(--auth-accent);
+}
+
+.social-btn.google-btn:active {
+  transform: scale(0.99);
+}
+
+.google-icon-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.google-icon-wrapper svg {
+  display: block;
+}
+
+.google-btn-text {
+  white-space: nowrap;
+}
+
+/* Email sign-in button */
+.auth-card-actions {
+  margin-top: 10px;
+}
+
+.auth-secondary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: var(--auth-accent);
+  color: var(--auth-dark);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+.auth-secondary-btn:hover {
+  background: var(--auth-accent-hover);
+  transform: translateY(-1px);
+}
+
+/* Terms & privacy note */
+.auth-footer-text {
+  margin-top: 12px;
+}
+
+.auth-footer-text p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--auth-muted);
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* Divider ("or") */
+.auth-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 14px 0;
+  color: var(--auth-muted);
+  font-size: 12px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--auth-border);
+}
+
+.auth-divider span {
+  padding: 0 10px;
+}
+
+/* Register prompt */
+.auth-register-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.auth-register-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--auth-muted);
+}
+
+.auth-register-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--auth-border-strong);
+  background: var(--auth-accent-soft);
+  color: var(--auth-accent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.auth-register-link-btn:hover {
+  background: var(--auth-accent);
+  border-color: var(--auth-accent);
+  color: var(--auth-dark);
+}
+
+/* Focus states */
+.social-btn.google-btn:focus-visible,
+.auth-secondary-btn:focus-visible,
+.auth-register-link-btn:focus-visible {
+  outline: 3px solid rgba(245, 158, 11, 0.45);
+  outline-offset: 2px;
+}
+

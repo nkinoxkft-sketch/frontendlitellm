@@ -8,7 +8,7 @@ import { resfreshStates } from '../../useStates/refreshStates';
 import { useAuth } from '../main';
 import { api } from '../interceptor';
 import { useNavigate } from 'react-router-dom';
-
+import './LoginCard.css'
 export const LoginCard = forwardRef(({setCardVisibility}, ref) =>{
 
     const { setIsLogedIn } = useAuth()

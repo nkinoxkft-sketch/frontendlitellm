@@ -1,0 +1,269 @@
+.dashboard-flex {
+  --bg-menu: #1c1c1c;
+  --bg-hover: #262626;
+  --bg-selected: #2a2a2a;
+  --bg-pill: #2a2a2a;
+  --bg-page: #161616;
+  --border: #2c2c2c;
+  --text: #ececec;
+  --text-muted: #8b8b8b;
+  --accent: #ececec;
+  --mix: white;
+  --backdrop: rgba(0, 0, 0, 0.5);
+  --shadow-drawer: 0 12px 32px rgba(0, 0, 0, 0.55);
+
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg-page);
+  color: var(--text);
+  font-family: Inter, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.dashboard-flex *,
+.dashboard-flex *::before,
+.dashboard-flex *::after {
+  box-sizing: border-box;
+}
+
+/* Világos téma */
+:root[data-theme="light"] .dashboard-flex {
+  --bg-menu: #f7f7f7;
+  --bg-hover: #ededed;
+  --bg-selected: #e4e4e4;
+  --bg-pill: #e4e4e4;
+  --bg-page: #ffffff;
+  --border: #dcdcdc;
+  --text: #1c1c1c;
+  --text-muted: #6b6b6b;
+  --accent: #111111;
+  --mix: black;
+  --backdrop: rgba(0, 0, 0, 0.3);
+  --shadow-drawer: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+/* Bal oldali sidebar konténer */
+.dashboard-flex .navbar {
+  position: relative;
+  z-index: 30;
+  width: 272px;
+  flex-shrink: 0;
+  height: 100%;
+  max-height: 100dvh;
+  min-height: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  border-right: 1px solid var(--border);
+  background-color: var(--bg-menu);
+  transition: width 0.22s ease, transform 0.22s ease, opacity 0.18s ease;
+}
+
+/* Asztali nézetben csukott sidebar */
+.dashboard-flex.sidebar-closed .navbar {
+  width: 0;
+  border-right-width: 0;
+  padding-top: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Fő tartalmi terület */
+.dashboard-flex .main-flex {
+  position: relative;
+  z-index: 10;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-page);
+}
+
+/* Üzenetek / output terület */
+.dashboard-flex .output-flex {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 24px 20px;
+}
+
+/* Alsó input sáv */
+.dashboard-flex .bottom-flex {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 0;
+  padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  background-color: var(--bg-page);
+}
+
+/* Sidebar újranyitó gomb */
+.dashboard-flex .reopen-sidebar-btn {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  left: calc(14px + env(safe-area-inset-left, 0px));
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--bg-hover);
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.dashboard-flex .reopen-sidebar-btn:hover {
+  background-color: var(--bg-selected);
+  border-color: color-mix(in srgb, var(--text-muted) 35%, var(--border));
+  color: var(--accent);
+}
+
+.dashboard-flex .reopen-sidebar-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Mobil overlay háttér (asztalon rejtve) */
+.dashboard-flex .mobile-backdrop {
+  display: none;
+}
+
+/* Mobil nézet (<= 768px) */
+@media (max-width: 768px) {
+  .dashboard-flex .navbar {
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    left: 0;
+    z-index: 30;
+    width: 272px;
+    max-width: 82vw;
+    height: calc(100dvh - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px));
+    padding-top: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    overflow-y: auto;
+    transform: translateX(0);
+    opacity: 1;
+    box-shadow: var(--shadow-drawer);
+  }
+
+  .dashboard-flex.sidebar-closed .navbar {
+    width: 272px;
+    max-width: 82vw;
+    height: calc(100dvh - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px));
+    border-right-width: 1px;
+    overflow: hidden;
+    transform: translateX(-100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dashboard-flex .mobile-backdrop {
+    display: block;
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 25;
+    background-color: var(--backdrop);
+  }
+
+  .dashboard-flex .output-flex {
+    padding: calc(58px + env(safe-area-inset-top, 0px)) 14px 16px;
+  }
+
+  .dashboard-flex .bottom-flex {
+    padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Scrollbar (Firefox) */
+.dashboard-flex,
+.dashboard-flex * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bg-selected) transparent;
+}
+
+/* Scrollbar (WebKit / Chromium / Safari) */
+.dashboard-flex::-webkit-scrollbar,
+.dashboard-flex *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.dashboard-flex::-webkit-scrollbar-track,
+.dashboard-flex *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dashboard-flex::-webkit-scrollbar-thumb,
+.dashboard-flex *::-webkit-scrollbar-thumb {
+  background-color: var(--bg-selected);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+
+.dashboard-flex::-webkit-scrollbar-thumb:hover,
+.dashboard-flex *::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--text-muted) 60%, transparent);
+}
+
+.dashboard-flex::-webkit-scrollbar-corner,
+.dashboard-flex *::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@media (max-width: 768px) {
+  .dashboard-flex .mobile-backdrop {
+    display: block;
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 25;
+    background-color: var(--backdrop);
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-flex .navbar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    height: auto;
+    max-height: none;
+    /* a többi tulajdonság marad */
+  }
+
+  .dashboard-flex.sidebar-closed .navbar {
+    height: auto;
+    max-height: none;
+    /* a többi marad */
+  }
+
+  .dashboard-flex .mobile-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    background-color: var(--backdrop);
+  }
+}

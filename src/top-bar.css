@@ -1,0 +1,50 @@
+/* top-bar.css */
+:root {
+  --island-bar-bg: #ffffff;
+  --island-bar-fg: #0b0b0c;
+  --island-bar-border: rgba(0, 0, 0, 0.08);
+}
+
+:root[data-theme="dark"],
+.dark {
+  --island-bar-bg: #000000;
+  --island-bar-fg: #ffffff;
+  --island-bar-border: rgba(255, 255, 255, 0.12);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: red;
+  color: var(--island-bar-fg);
+  overscroll-behavior-y: none;
+}
+
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background-color: var(--island-bar-bg);
+  color: var(--island-bar-fg);
+  border-bottom: 1px solid var(--island-bar-border);
+  z-index: 100;
+}
+
+.top-bar__inner {
+  height: 52px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.top-bar__title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.app-main {
+
+}

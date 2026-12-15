@@ -1,0 +1,26 @@
+.textarea {
+display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;            /* vagy pl. 1 sor magasság: calc(1.5em + 8px) */
+  max-height: 180px;
+  max-width: 100%;
+  padding: 4px 2px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #f3f4f6;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  resize: none;
+  overflow-y: auto;
+  box-sizing: border-box;
+
+  /* Tartalomhoz igazodó magasság (Chrome/Edge 123+, stb.) */
+  field-sizing: content;
+}
+
+.textarea::placeholder {
+  color: #8e8e98;
+}

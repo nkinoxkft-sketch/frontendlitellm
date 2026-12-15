@@ -1,0 +1,202 @@
+.bottom-bar {
+  display: flex;
+  flex-direction: column;
+  height: fit-content;
+  width: 100%;
+  min-width: 300px; /* fontos: 360-390px-es telefonon ne feszítsen túl */
+  min-height: 0;
+  max-width: 820px;
+  padding: 12px 14px;
+  background-color: var(--bg-menu);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+:root[data-theme="light"] .bottom-bar {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.bottom-bar:focus-within {
+  border-color: color-mix(in srgb, var(--text-muted) 55%, var(--border));
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.36);
+}
+
+:root[data-theme="light"] .bottom-bar:focus-within {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+}
+
+/* Alsó sor: balra Plus, jobbra Models + Send gomb */
+.bottom-bar .controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bottom-bar .model-send-warpper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Küldés / Stop gomb */
+.bottom-bar .send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--bg-pill);
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.12s ease;
+}
+
+.bottom-bar .send-btn:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--bg-pill) 80%, var(--mix));
+  border-color: color-mix(in srgb, var(--text-muted) 35%, var(--border));
+  color: var(--accent);
+}
+
+.bottom-bar .send-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.bottom-bar .send-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* Stream közben: invertált, jól látható állapot */
+.bottom-bar .send-btn.is-streaming {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg-menu);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.bottom-bar .send-btn.is-streaming:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--accent) 85%, var(--bg-menu));
+  border-color: color-mix(in srgb, var(--accent) 85%, var(--bg-menu));
+  color: var(--bg-menu);
+}
+
+.bottom-bar .send-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Opcionális egységesítés a <Plus /> és <Models /> belső gombjaihoz/ikonjaihoz */
+.bottom-bar .controls > button,
+.bottom-bar .model-send-warpper > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-hover);
+  color: var(--text);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.bottom-bar .controls > button:hover,
+.bottom-bar .model-send-warpper > button:hover {
+  background-color: var(--bg-selected);
+  border-color: color-mix(in srgb, var(--text-muted) 35%, var(--border));
+  color: var(--accent);
+}
+
+.bottom-bar.is-dragging {
+  border-color: var(--accent);
+  background-color: var(--bg-hover);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent), 0 8px 28px rgba(0, 0, 0, 0.36);
+}
+
+/* Csatolt fájlok sora */
+.bottom-bar .attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+
+.bottom-bar .attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-hover);
+  color: var(--text);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  box-sizing: border-box;
+}
+
+.bottom-bar .attachment-chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bottom-bar .attachment-chip button:hover {
+  color: var(--accent);
+}
+
+/* Scrollbar (Firefox) */
+.bottom-bar,
+.bottom-bar * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bg-selected) transparent;
+}
+
+/* Scrollbar (WebKit / Chromium / Safari) */
+.bottom-bar::-webkit-scrollbar,
+.bottom-bar *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.bottom-bar::-webkit-scrollbar-track,
+.bottom-bar *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bottom-bar::-webkit-scrollbar-thumb,
+.bottom-bar *::-webkit-scrollbar-thumb {
+  background-color: var(--bg-selected);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-clip: content-box;
+}
+
+.bottom-bar::-webkit-scrollbar-thumb:hover,
+.bottom-bar *::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--text-muted) 60%, transparent);
+}

@@ -1,70 +1,25 @@
-
-import { api, setAccessToken } from "../interceptor";
-import { useNavigate, useLocation } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../main";
+import "./shield.css";
 
-export function Shield({ children, className}) {
+const PUBLIC_PATHS = ["/", "/loginpage"];
 
-    const navigate = useNavigate();
-    const location = useLocation();
-    const [isChecking, setIsChecking] = useState(true);
-    const { isLogedIn, setIsLogedIn, setIsloading } = useAuth(); 
+export function Shield({ children }) {
+  const location = useLocation();
+  const { isLogedIn, isLoading } = useAuth();
 
-    useEffect(() => {
-     
-        const verifyAuth = async () => {
+  const isPublicRoute = PUBLIC_PATHS.includes(location.pathname);
 
-            if (isLogedIn) {
-                setIsChecking(false);
-                return;
-            }
+  // 1. Amíg az AuthProvider ellenőrzi a munkamenetet (/auth/refresh), várunk
+  if (isLoading) {
+    return null; // vagy <LoadingSpinner />
+  }
 
-            try {
-            
-                const res = await api.post('/auth/refresh');
-                
-                setAccessToken(res.data.accessToken);
+  // 2. Ha nem publikus az oldal és nincs bejelentkezve a felhasználó, átirányítunk
+  if (!isLogedIn && !isPublicRoute) {
+    return <Navigate to="/loginpage" replace state={{ from: location }} />;
+  }
 
-                setIsLogedIn(true);
-                setIsloading(false);
-
-            } catch (err) {
-     
-                setIsLogedIn(false);
-                setIsloading(false);
-
-                if (location.pathname !== '/loginpage' && location.pathname !== '/') {
-
-                    console.log('nav')
-                    void navigate('/loginpage', { state: { from: location } });
-                    
-
-                }
-
-                console.log(err)
-
-            } finally {
-             
-                setIsChecking(false);
-            }
-        };
-
-        void verifyAuth();
-
-    }, [location, navigate, isLogedIn, setIsLogedIn]);
-
-    if (isChecking) {
-        
-        return null
-
-    }
-
-    return (
-
-    <div className={`base-shield ${className || ''}`}>
-      {children}
-    </div>
-  );
+  // 3. Minden más esetben (bejelentkezve, vagy publikus útvonalon) megjelenítjük a tartalmat
+  return <div className="Shield">{children}</div>;
 }
-

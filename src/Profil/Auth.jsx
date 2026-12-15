@@ -1,227 +1,247 @@
-
 import { useEffect, useState } from 'react';
-
-import {  useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import 'react-phone-number-input/style.css';
-import { api } from '../interceptor';
-import './account.css'
-import { z } from 'zod';
-import { BackendError } from '../errors';
 import { useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
+import { api } from '../interceptor';
+import { BackendError } from '../errors';
 import { useAuth } from '../main';
+import './auth.css';
+
 const authSchema = z.object({
-  auth: z.string()
+  auth: z
+    .string()
     .length(6, 'A 6-digit code is required!')
-    .regex(/^[0-9]+$/, 'Only numbers are allowed!'), 
+    .regex(/^[0-9]+$/, 'Only numbers are allowed!'),
 });
 
+export const Auth = () => {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { setIsLogedIn } = useAuth();
+  const [searchParams] = useSearchParams();
 
-export const Auth = () =>{
-
-    const queryClient = useQueryClient();
-
-    const [backendError, setBackendError]= useState(null);
-
-    const [secondsLeft, setSecondsLeft] = useState(0);
+  const [backendError, setBackendError] = useState(null);
+  const [secondsLeft, setSecondsLeft] = useState(0);
   const [isSending, setIsSending] = useState(false);
 
-  // 1. Az oldal betöltésekor ellenőrizzük, van-e aktív tiltás
-  useEffect(() => {
-    const calculateRemaining = () => {
-      const expiresAt = localStorage.getItem('resend_expires_at');
-      if (expiresAt) {
-        const remaining = Math.round((parseInt(expiresAt) - Date.now()) / 1000);
-        if (remaining > 0) {
-          setSecondsLeft(remaining);
-        } else {
-          localStorage.removeItem('resend_expires_at');
-        }
-      }
-    };
+  const action = searchParams.get('action');
+  const targetEmail = searchParams.get('email');
+  const isDeleteAction = action === 'delete_account';
 
-    calculateRemaining();
+  // 1. Az oldal betöltésekor ellenőrizzük, van-e aktív újraküldési korlát
+  useEffect(() => {
+    const expiresAt = localStorage.getItem('resend_expires_at');
+    if (!expiresAt) return;
+
+    const remaining = Math.round((parseInt(expiresAt, 10) - Date.now()) / 1000);
+    if (remaining > 0) {
+      setSecondsLeft(remaining);
+    } else {
+      localStorage.removeItem('resend_expires_at');
+    }
   }, []);
 
-  // 2. A visszaszámláló időzítő (csak akkor fut, ha van hátralévő idő)
+  // 2. A visszaszámláló időzítő
   useEffect(() => {
-    // Ha lejárt az idő, nincs dolgunk
     if (secondsLeft <= 0) return;
 
     const timer = setInterval(() => {
       const expiresAt = localStorage.getItem('resend_expires_at');
-      if (expiresAt) {
-        // Valós idő alapján számolunk, így a böngésző "altatása" sem rontja el
-        const remaining = Math.round((parseInt(expiresAt) - Date.now()) / 1000);
-        
-        if (remaining <= 0) {
-          setSecondsLeft(0);
-          localStorage.removeItem('resend_expires_at');
-        } else {
-          setSecondsLeft(remaining);
-        }
-      } else {
+      if (!expiresAt) {
         setSecondsLeft(0);
+        return;
+      }
+
+      const remaining = Math.round((parseInt(expiresAt, 10) - Date.now()) / 1000);
+      if (remaining <= 0) {
+        setSecondsLeft(0);
+        localStorage.removeItem('resend_expires_at');
+      } else {
+        setSecondsLeft(remaining);
       }
     }, 1000);
 
-    // Takarítás a háttérben
     return () => clearInterval(timer);
   }, [secondsLeft > 0]);
 
-    const {
-        register,
-        handleSubmit,
-        formState: { errors, isSubmitting },
-        } = useForm({
-          resolver: zodResolver(authSchema),
-    });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(authSchema),
+  });
 
-    const [searchParams] = useSearchParams(); 
+  const resend = async () => {
+    setBackendError(null);
+    setIsSending(true);
 
-    const resend = async () =>{
+    try {
+      if (isDeleteAction) {
+        await api.put('/delete');
+      } else {
+        await api.put('/updateEmail', { email: targetEmail });
+      }
 
-        setBackendError(null)
-
-        setIsSending(true);
-
-        try {
-
-            const action = searchParams.get('action'); 
-
-            if(action === 'delete_account'){
-                
-                await api.put('/delete');
-
-            }
-            else{
-
-                const email = searchParams.get('email');
-
-                await api.put('/updateEmail',
-
-                    { email: email },
-
-
-                );
-
-            }
-
-
-            const expiresAt = Date.now() + 60000; // Jelenlegi idő + 60.000 ms (60 mp)
-            localStorage.setItem('resend_expires_at', expiresAt);
-            setSecondsLeft(60);
-
-        } catch (err) {
-
-            setBackendError(err.response.data.error)
-
-            console.error(err.response.data.error);
-
-
-        }finally{
-
-            setIsSending(false);
-        }
-
+      const expiresAt = Date.now() + 60000;
+      localStorage.setItem('resend_expires_at', String(expiresAt));
+      setSecondsLeft(60);
+    } catch (err) {
+      const msg =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        'Could not resend verification code.';
+      setBackendError(msg);
+      console.error(msg);
+    } finally {
+      setIsSending(false);
     }
+  };
 
-    const navigate = useNavigate();
+  const sendCode = async (data) => {
+    setBackendError(null);
 
-    const { setIsLogedIn } = useAuth()
+    try {
+      if (isDeleteAction) {
+        await api.delete('/deleteConfirm', { data: { code: data.auth } });
+      } else {
+        const response = await api.put('/updateEmailConfirm', {
+          code: data.auth,
+        });
+        console.log(response.data?.message);
+      }
 
-    const sendCode = async (data) =>{
-
-        setBackendError(null)
-
-        try {
-
-            const action = searchParams.get('action'); 
-
-            if(action === 'delete_account'){
-                
-                await api.delete('/deleteConfirm', { data: { code: data.auth } } ,);
-
-            }
-            else{
-
-                const response = await api.put('/updateEmailConfirm',
-
-                    { code: data.auth },
-
-                );
-
-                console.log(response.data.message)
-
-            }
-            setIsLogedIn(false);
-            queryClient.clear();
-            navigate('/');
-
-        } catch (err) {
-
-            console.error(err);
-
-            setBackendError(err.response.data.error)
-
-
-        }
-
+      localStorage.removeItem('resend_expires_at');
+      setIsLogedIn(false);
+      queryClient.clear();
+      navigate('/');
+    } catch (err) {
+      console.error(err);
+      const msg =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        'Invalid or expired verification code.';
+      setBackendError(msg);
     }
-   
+  };
 
-    
-    return(
-
-    <div className="ca-page-container">
-        <div className="ca-auth-card">
-            <p className="ca-title">Check your email</p>
-            <p className="ca-description">We've sent a verification code to your email address. Please enter it below.</p>
-            <form onSubmit={handleSubmit((data) => {sendCode(data)})} className="ca-form">
-                <input 
-                    className="ca-input-code"
-                    type="text"
-                    maxLength={6}
-                    inputMode="numeric" 
-                    pattern="[0-9]*"
-                    onKeyDown={(e) => {
-                        if (e.ctrlKey || e.metaKey) {
-                            return;
-                        }
-                        const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'];
-                        if (!/^[0-9]$/.test(e.key) && !allowedKeys.includes(e.key)) {
-                            e.preventDefault(); 
-                        }
-                    }}
-                    {...register('auth')} 
-                />
-                <button disabled={isSubmitting} type="submit" className="ca-btn-primary">
-                    Verify and Continue    
-                </button>
-                {errors.auth && (
-                    <span className="ca-text-danger">{errors.auth.message}</span>
+  return (
+    <div className="ca-shell">
+      <div className="ca-card">
+        <div className="ca-head">
+          <span
+            className={`ca-pill ${isDeleteAction ? 'ca-pill--danger' : ''}`}
+          >
+            {isDeleteAction ? 'Account Deletion' : 'Email Verification'}
+          </span>
+          <h1 className="ca-title">Check your email</h1>
+          <p className="ca-desc">
+            {isDeleteAction ? (
+              <>
+                We sent a 6-digit confirmation code to verify permanent account
+                deletion. Enter it below to continue.
+              </>
+            ) : (
+              <>
+                We sent a 6-digit verification code
+                {targetEmail ? (
+                  <>
+                    {' '}
+                    to <strong className="ca-email-highlight">{targetEmail}</strong>
+                  </>
+                ) : (
+                  ' to your email address'
                 )}
-                <BackendError error={backendError}/>
-            </form>
-            
-            <div className="ca-resend-container">
-                <p className="ca-subtitle">Didn't receive the code?</p>
-                <button 
-                    onClick={resend} 
-                    disabled={isSending || secondsLeft > 0}
-                    className="ca-btn-secondary"
-                >
-                    {isSending 
-                        ? 'Sending...' 
-                        : secondsLeft > 0 
-                        ? `Resend in (${secondsLeft}s)` 
-                        : 'Resend code'}
-                </button>
-            </div>
+                . Enter it below to confirm the change.
+              </>
+            )}
+          </p>
         </div>
-    </div>
-        
-    )
 
-}
+        <form
+          onSubmit={handleSubmit((data) => sendCode(data))}
+          className="ca-form"
+          noValidate
+        >
+          <div className="ca-field">
+            <label htmlFor="caCodeInput" className="ca-label">
+              6-digit verification code
+            </label>
+            <input
+              id="caCodeInput"
+              className={`ca-code-input ${
+                errors.auth ? 'ca-code-input--error' : ''
+              }`}
+              type="text"
+              placeholder="000000"
+              maxLength={6}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]*"
+              onKeyDown={(e) => {
+                if (e.ctrlKey || e.metaKey) return;
+                const allowedKeys = [
+                  'Backspace',
+                  'Delete',
+                  'ArrowLeft',
+                  'ArrowRight',
+                  'Tab',
+                ];
+                if (!/^[0-9]$/.test(e.key) && !allowedKeys.includes(e.key)) {
+                  e.preventDefault();
+                }
+              }}
+              {...register('auth')}
+            />
+          </div>
+
+          {errors.auth && (
+            <p className="ca-error" role="alert">
+              {errors.auth.message}
+            </p>
+          )}
+
+          <BackendError error={backendError} />
+
+          <button
+            disabled={isSubmitting}
+            type="submit"
+            className={`ca-btn ${
+              isDeleteAction ? 'ca-btn--danger' : 'ca-btn--primary'
+            }`}
+          >
+            {isSubmitting
+              ? 'Verifying…'
+              : isDeleteAction
+              ? 'Confirm Account Deletion'
+              : 'Verify and Continue'}
+          </button>
+        </form>
+
+        <div className="ca-resend">
+          <span className="ca-resend-label">Didn&apos;t receive the code?</span>
+          <button
+            type="button"
+            onClick={resend}
+            disabled={isSending || secondsLeft > 0}
+            className="ca-btn ca-btn--ghost"
+          >
+            {isSending
+              ? 'Sending…'
+              : secondsLeft > 0
+              ? `Resend in ${secondsLeft}s`
+              : 'Resend code'}
+          </button>
+        </div>
+
+        <div className="ca-foot">
+          <Link to="/profedit" className="ca-back-link">
+            ← Back to settings
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+};

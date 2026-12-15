@@ -1,0 +1,298 @@
+/* ===================================================================
+   Voice recorder – full CSS
+   Theme variables used: --text, --text-muted, --bg-hover, --bg-menu,
+   --border, --accent
+   =================================================================== */
+
+/* ===== Shared ===== */
+.vr-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ===== Idle state: microphone button ===== */
+.vr-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.vr-icon-btn svg {
+  display: block;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.vr-icon-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.vr-icon-btn:hover:not(:disabled) svg {
+  transform: scale(1.08);
+}
+
+.vr-icon-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.vr-icon-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.vr-icon-btn:disabled,
+.vr-icon-btn:disabled svg {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ===== Recording / preview bar (shared container) ===== */
+.vr-recording-bar {
+  --vr-danger: #f28b82;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 240px;
+  max-width: 100%;
+  height: 48px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  color: var(--text);
+  box-sizing: border-box;
+}
+
+:root[data-theme="light"] .vr-recording-bar {
+  --vr-danger: #d93025;
+}
+
+/* ===== Live waveform (recording) ===== */
+.vr-waveform {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  color: var(--text-muted); /* waveform color (the canvas reads this value) */
+  display: block;
+}
+
+.vr-waveform-live {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.vr-waveform-canvas {
+  width: 132px;
+  height: 26px;
+  display: block;
+}
+
+.vr-waveform-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+}
+
+.vr-bar {
+  width: 3px;
+  min-height: 3px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.85;
+  transition: height 120ms ease;
+}
+
+/* ===== Timer ===== */
+.vr-timer {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+  min-width: 36px;
+  text-align: right;
+  user-select: none;
+}
+
+/* ===== Circle buttons ===== */
+.vr-circle-btn {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.vr-circle-btn svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.vr-circle-btn:active {
+  transform: scale(0.94);
+}
+
+.vr-circle-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.vr-circle-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Cancel */
+.vr-circle-btn--cancel {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.vr-circle-btn--cancel:hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--accent);
+}
+
+/* Stop */
+.vr-circle-btn--stop {
+  background: var(--accent);
+  color: var(--bg-menu);
+}
+
+.vr-circle-btn--stop:hover {
+  background: color-mix(in srgb, var(--accent) 85%, var(--bg-menu));
+}
+
+.vr-stop-square {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--bg-menu);
+  display: block;
+}
+
+/* Delete (preview) */
+.vr-circle-btn--delete {
+  background: transparent;
+  color: var(--vr-danger);
+}
+
+.vr-circle-btn--delete:hover {
+  background: color-mix(in srgb, var(--vr-danger) 15%, transparent);
+}
+
+/* Play / pause (preview) */
+.vr-circle-btn--play {
+  background: var(--accent);
+  color: var(--bg-menu);
+}
+
+.vr-circle-btn--play:hover {
+  background: color-mix(in srgb, var(--accent) 85%, var(--bg-menu));
+}
+
+/* ===== Preview bar ===== */
+.vr-preview-bar {
+  gap: 10px;
+}
+
+.vr-preview-wave {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.vr-preview-bar-item {
+  flex: 1;
+  max-width: 4px;
+  min-height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text-muted) 45%, transparent);
+  transition: background 0.1s linear;
+}
+
+.vr-preview-bar-item--played {
+  background: var(--accent);
+}
+
+.vr-preview-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text-muted) 15%, transparent);
+}
+
+.vr-clear-btn {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+/* ===== Send chip ===== */
+.vr-send-chip {
+  cursor: pointer;
+}
+
+.vr-send-chip:disabled {
+  cursor: not-allowed;
+}
+
+/* ===== Small screens ===== */
+@media (max-width: 480px) {
+  .vr-recording-bar {
+    min-width: 0;
+    gap: 8px;
+    padding: 0 6px;
+  }
+}
+
+/* ===== Reduced motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  .vr-icon-btn,
+  .vr-icon-btn svg,
+  .vr-circle-btn,
+  .vr-bar,
+  .vr-preview-bar-item {
+    transition: none;
+  }
+}

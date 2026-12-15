@@ -102,22 +102,41 @@ export const LoginPage = () =>{
   const widgetId = useRef(null);
 
   useEffect(() => {
-    register('cf');
-    if (window.turnstile && turnstileRef.current && !widgetId.current) {
-      widgetId.current = window.turnstile.render(turnstileRef.current, {
-        sitekey: import.meta.env.VITE_SITE,
-        callback: (token) => {
-          setValue('cf', token, { shouldValidate: true, shouldDirty: true });
-        },
-        'expired-callback': () => {
-          setValue('cf', '');
-        },
-      });
+    register("cf");
+
+    let cancelled = false;
+    let intervalId;
+
+    const mountTurnstile = () => {
+      if (cancelled) return false;
+      if (window.turnstile && turnstileRef.current && !widgetId.current) {
+        widgetId.current = window.turnstile.render(turnstileRef.current, {
+          sitekey: import.meta.env.VITE_SITE,
+          appearance: "always",
+          callback: (token) => {
+            setValue("cf", token, { shouldValidate: true, shouldDirty: true });
+          },
+          "expired-callback": () => {
+            setValue("cf", "");
+          },
+        });
+        return true;
+      }
+      return false;
+    };
+
+    if (!mountTurnstile()) {
+      intervalId = window.setInterval(() => {
+        if (mountTurnstile()) {
+          window.clearInterval(intervalId);
+        }
+      }, 100);
     }
 
-
     return () => {
-      if (widgetId.current && window.turnstile) {
+      cancelled = true;
+      if (intervalId) window.clearInterval(intervalId);
+      if (widgetId.current !== null && window.turnstile) {
         window.turnstile.remove(widgetId.current);
         widgetId.current = null;
       }

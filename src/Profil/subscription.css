@@ -1,294 +1,334 @@
-/* =========================================
-   Subscription Settings (Claudify Design)
-   Előtag: csub-
-   ========================================= */
+/* =========================================================
+   subscription.css – Warm Graphite Subscription Panel (csub-*)
+   ========================================================= */
 
-.csub-wrapper {
+.csub-shell {
+  --csub-bg: var(--ct-bg, #101012);
+  --csub-surface: var(--ct-surface, #19191d);
+  --csub-surface-2: var(--ct-surface-2, #212127);
+  --csub-line: var(--ct-line, #2b2b33);
+  --csub-line-strong: var(--ct-line-strong, #3f3f4b);
+
+  --csub-ink: var(--ct-ink, #f5f5f4);
+  --csub-muted: var(--ct-ink-muted, #a8a29e);
+  --csub-dim: var(--ct-ink-dim, #78716c);
+
+  --csub-accent: var(--ct-brand, #f59e0b);
+  --csub-accent-hover: #fbbf24;
+  --csub-accent-deep: var(--ct-brand-deep, #d97706);
+  --csub-accent-tint: var(--ct-brand-tint, rgba(245, 158, 11, 0.13));
+
+  --csub-ok-bg: var(--ct-ok-bg, rgba(34, 197, 94, 0.14));
+  --csub-ok-fg: var(--ct-ok-fg, #22c55e);
+
+  --csub-warn: var(--ct-warn-fg, #fb923c);
+  --csub-danger: var(--ct-err-fg, #f43f5e);
+  --csub-danger-bg: rgba(244, 63, 94, 0.14);
+  --csub-danger-line: rgba(244, 63, 94, 0.34);
+
+  --csub-r-sm: var(--ct-r-sm, 8px);
+  --csub-r-md: var(--ct-r-md, 12px);
+  --csub-r-lg: var(--ct-r-lg, 16px);
+  --csub-shadow: var(--ct-shadow-sm, 0 1px 2px rgba(9, 9, 11, 0.45), 0 8px 20px rgba(9, 9, 11, 0.34));
+  --csub-shadow-lg: var(--ct-shadow-lg, 0 22px 46px rgba(9, 9, 11, 0.65));
+
+  min-height: 100%;
+  background: var(--csub-bg);
+  color: var(--csub-ink);
+  padding: 40px 24px 72px;
   display: flex;
-  flex-direction: column;
-  max-width: 480px;
-  position: relative;
+  justify-content: center;
+  align-items: flex-start;
 }
 
-/* Fejléc */
+.csub-card {
+  width: 100%;
+  max-width: 560px;
+  background: var(--csub-surface);
+  border: 1px solid var(--csub-line);
+  border-radius: var(--csub-r-lg);
+  padding: 28px;
+  box-shadow: var(--csub-shadow);
+}
+
 .csub-header {
-  margin-bottom: 24px;
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--csub-line);
+}
+
+.csub-kicker {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--csub-accent);
+  margin-bottom: 6px;
 }
 
 .csub-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: #111827;
-  margin: 0 0 6px 0;
+  margin: 0 0 6px;
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--csub-ink);
 }
 
-.csub-desc {
-  font-size: 14px;
-  color: #6b7280;
+.csub-subtitle {
   margin: 0;
+  font-size: 0.92rem;
+  color: var(--csub-muted);
 }
 
-/* Aktív státusz szekció */
-.csub-status-section {
+.csub-loading-box {
+  padding: 24px 0;
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--csub-dim);
+}
+
+/* Status row */
+.csub-status-bar {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  background-color: #f9fafb;
-  border: 1px solid #e5e7eb;
-  padding: 16px;
-  border-radius: 8px;
-  margin-bottom: 24px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .csub-label {
-  font-size: 14px;
+  font-size: 0.9rem;
   font-weight: 600;
-  color: #374151;
-  margin: 0;
+  color: var(--csub-muted);
 }
 
-/* Jelvény (Badge) */
-.csub-status-badge {
-  display: flex;
+.csub-badge {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  background-color: #ffffff;
-  padding: 6px 12px;
-  border-radius: 20px;
-  border: 1px solid #d1d5db;
-}
-
-.csub-status-inactive {
-  border-color: #fca5a5;
-  background-color: #fef2f2;
-}
-
-.csub-dot {
-  width: 8px;
-  height: 8px;
-  background-color: #10b981;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px #d1fae5;
-}
-
-.csub-dot-inactive {
-  background-color: #ef4444;
-  box-shadow: 0 0 0 2px #fee2e2;
-}
-
-.csub-status-text {
-  font-size: 13px;
-  font-weight: 600;
-  color: #111827;
+  padding: 5px 12px;
+  border-radius: var(--ct-r-pill, 9999px);
+  font-size: 0.82rem;
+  font-weight: 700;
   text-transform: capitalize;
 }
 
-.csub-status-inactive .csub-status-text {
-  color: #ef4444;
+.csub-badge--active {
+  background: var(--csub-ok-bg);
+  color: var(--csub-ok-fg);
+  border: 1px solid rgba(34, 197, 94, 0.3);
 }
 
-/* Részletes kártya */
-.csub-details-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background-color: #ffffff;
-  border: 1px solid #e5e7eb;
-  padding: 16px;
-  border-radius: 8px;
-  margin-bottom: 32px;
+.csub-badge--inactive {
+  background: var(--csub-surface-2);
+  color: var(--csub-dim);
+  border: 1px solid var(--csub-line);
 }
 
-.csub-detail-row {
+.csub-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.45);
+}
+
+/* Meta details box */
+.csub-meta-box {
+  background: var(--csub-surface-2);
+  border: 1px solid var(--csub-line);
+  border-radius: var(--csub-r-md);
+  padding: 6px 16px;
+  margin-bottom: 24px;
+}
+
+.csub-meta-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--csub-line);
 }
 
-.csub-detail-label {
-  font-size: 14px;
-  color: #6b7280;
-  margin: 0;
-  font-weight: 500;
+.csub-meta-row:first-child {
+  border-top: none;
 }
 
-.csub-detail-value {
-  font-size: 14px;
-  color: #111827;
-  font-weight: 600;
-  margin: 0;
+.csub-meta-key {
+  font-size: 0.88rem;
+  color: var(--csub-muted);
 }
 
-.csub-text-danger {
-  color: #ef4444 !important;
+.csub-meta-val {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--csub-ink);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-.csub-divider {
-  border: none;
-  border-top: 1px solid #f3f4f6;
-  margin: 0;
-  width: 100%;
+.csub-val-warn {
+  color: var(--csub-warn);
 }
 
-/* Gombok és Akciók */
+/* Actions */
 .csub-actions {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
-.csub-primary-btn {
-  display: inline-block;
-  padding: 12px 16px;
-  background-color: #1a1a1a;
-  color: #ffffff;
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: center;
-  transition: background-color 0.2s;
-  text-decoration: none;
-}
-
-.csub-primary-btn:hover {
-  background-color: #000000;
-}
-
-.csub-link-btn {
+.csub-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  box-sizing: border-box;
-}
-
-.csub-secondary-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.csub-danger-btn {
-  padding: 10px 16px;
-  background-color: #ffffff;
-  color: #ef4444;
-  border: 1px solid #fca5a5;
-  border-radius: 8px;
-  font-size: 14px;
+  padding: 11px 18px;
+  border-radius: var(--csub-r-sm);
+  font-size: 0.92rem;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
-  transition: all 0.2s;
+  border: 1px solid transparent;
+  transition: transform var(--ct-ease, 0.16s ease-out),
+    background-color var(--ct-ease, 0.16s ease-out),
+    border-color var(--ct-ease, 0.16s ease-out),
+    color var(--ct-ease, 0.16s ease-out),
+    box-shadow var(--ct-ease, 0.16s ease-out);
 }
 
-.csub-danger-btn:hover {
-  background-color: #fef2f2;
-  border-color: #ef4444;
+.csub-btn:active {
+  transform: translateY(1px);
 }
 
-.csub-secondary-btn {
-  padding: 10px 16px;
-  background-color: #f3f4f6;
-  color: #374151;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
+.csub-btn--primary {
+  background: var(--csub-accent);
+  color: #140d02;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.45), 0 6px 18px rgba(245, 158, 11, 0.18);
 }
 
-.csub-secondary-btn:hover {
-  background-color: #e5e7eb;
+.csub-btn--primary:hover {
+  background: var(--csub-accent-hover);
 }
 
-.csub-error-text {
-  font-size: 13px;
-  color: #ef4444;
-  margin-top: 4px;
+.csub-btn--ghost {
+  background: var(--csub-surface-2);
+  color: var(--csub-ink);
+  border-color: var(--csub-line-strong);
 }
 
-/* Loading Overlay */
-.csub-loading-overlay {
-  position: absolute;
-  top: -16px; left: -16px; right: -16px; bottom: -16px;
-  background: rgba(255, 255, 255, 0.9);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 50;
-  border-radius: 12px;
+.csub-btn--ghost:hover {
+  background: #292930;
 }
 
-.csub-spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid #f3f4f6;
-  border-top-color: #1a1a1a;
-  border-radius: 50%;
-  animation: csub-spin 1s linear infinite;
-  margin-bottom: 16px;
+.csub-btn--danger {
+  background: var(--csub-danger-bg);
+  color: var(--csub-danger);
+  border-color: var(--csub-danger-line);
 }
 
-@keyframes csub-spin {
-  to { transform: rotate(360deg); }
+.csub-btn--danger:hover {
+  background: var(--csub-danger);
+  border-color: var(--csub-danger);
+  color: var(--csub-ink);
 }
 
-.csub-loading-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: #111827;
-  margin: 0 0 8px 0;
+.csub-error {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--csub-danger);
 }
 
-.csub-loading-subtitle {
-  font-size: 14px;
-  color: #6b7280;
-  margin: 0;
-}
-
-/* Modal / Popup */
-.csub-modal-overlay {
+/* Overlays & Modal */
+.csub-overlay {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  z-index: 60;
+  background: rgba(9, 9, 11, 0.68);
+  backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
   padding: 20px;
 }
 
-.csub-modal-card {
-  background: #ffffff;
-  padding: 24px;
-  border-radius: 12px;
+.csub-overlay-card,
+.csub-modal {
   width: 100%;
-  max-width: 340px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  max-width: 400px;
+  background: var(--csub-surface);
+  border: 1px solid var(--csub-line-strong);
+  border-radius: var(--csub-r-lg);
+  padding: 26px;
+  box-shadow: var(--csub-shadow-lg);
   text-align: center;
 }
 
-.csub-modal-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: #111827;
-  margin: 0 0 8px 0;
+.csub-modal {
+  text-align: left;
 }
 
-.csub-modal-desc {
-  font-size: 14px;
-  color: #6b7280;
-  margin: 0 0 24px 0;
+.csub-spinner {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  border: 3px solid var(--csub-surface-2);
+  border-top-color: var(--csub-accent);
+  animation: csub-spin 0.8s linear infinite;
+}
+
+@keyframes csub-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.csub-overlay-title {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--csub-ink);
+}
+
+.csub-overlay-copy {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--csub-muted);
+}
+
+.csub-modal-title {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--csub-ink);
+}
+
+.csub-modal-copy {
+  margin: 0 0 20px;
+  font-size: 0.9rem;
+  color: var(--csub-muted);
+  line-height: 1.55;
 }
 
 .csub-modal-actions {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
-.csub-modal-actions button {
-  flex: 1;
+@media (max-width: 540px) {
+  .csub-shell {
+    padding: 24px 16px 56px;
+  }
+
+  .csub-card {
+    padding: 22px 18px;
+  }
+
+  .csub-modal-actions {
+    grid-template-columns: 1fr;
+  }
 }

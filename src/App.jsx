@@ -2,154 +2,82 @@ import { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { ResetPage } from './Auth/forgot';
 import { Auth } from './Profil/Auth';
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
-import {  Payment } from './payment';
+import { Payment } from './payment';
 import { Dashboard } from './dashboard/dashboard';
 
-import { usePub } from '../useStates/usePub';
 import { useSub } from '../useStates/useSub';
-import { api, setAccessToken } from './interceptor';
-
+import { Keys } from './Profil/keys';
 import './App.css';
 import { useAuth } from './main';
 
 import { NavBar } from './Navbar/Navbar';
 import { Shield } from './Shield/Shield';
-import { LoadingSpinner } from './Loading/Loading';
+import { api } from './interceptor';
 import { LoginPage } from './Auth/LoginPage';
 import { RegisterPage } from './Auth/RegisterPage';
 import { ForgotPage } from './Auth/ForgotPage';
 import { EditProfilePage } from './Profil/Editpage';
 
 import './Profil/profil.css';
+
 function App() {
-
-  const { isLogedIn, setIsLogedIn, setIsloading } = useAuth();
-  const [ isVisibleNav, setIsVisibleNav ] = useState(false);
-
+  const [isVisibleNav, setIsVisibleNav] = useState(false);
   const loc = useLocation();
 
   useEffect(() => {
+    if (!loc.state?.scrollToSubscriptions) return;
 
-    console.log(import.meta.env.VITE_PAYPAL_CLIENT_ID)
+    const timer = setTimeout(() => {
+      const element = document.getElementById('subscriptions');
+      if (!element) return;
 
-    if (loc.state?.scrollToSubscriptions) {
-     
-        setTimeout(() => {
-            const element = document.getElementById('subscriptions');
+      console.log('asd');
+      element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 100);
 
-            const scrollContainer = document.querySelector('main');
-
-            if (element && scrollContainer) {
-                const containerRect = scrollContainer.getBoundingClientRect();
-                const elementRect = element.getBoundingClientRect();
-                
-                const offsetPosition = scrollContainer.scrollTop + (elementRect.top - containerRect.top) - 80;
-
-                scrollContainer.scrollTo({
-                    top: offsetPosition,
-                    behavior: 'smooth'
-                });
-            }
-        }, 100);
-
-        window.history.replaceState({}, document.title);
-    }
-
-    
-
-
-    
-
-  }, [loc])
+    window.history.replaceState({}, document.title);
+    return () => clearTimeout(timer);
+  }, [loc]);
 
   useLayoutEffect(() => {
+    const isDashboard = loc.pathname === "/dashboard";
+    setIsVisibleNav(!isDashboard);
 
-    if (loc.pathname === '/dashboard') {
+    document.body.classList.toggle("is-dashboard-route", isDashboard);
 
-      setIsVisibleNav(false);
+    return () => {
+      document.body.classList.remove("is-dashboard-route");
+    };
+  }, [loc.pathname]);
 
-      document.body.classList.add('dash-bg')
-  
-    } else {
-      
-      document.body.classList.remove('dash-bg')
-      setIsVisibleNav(true);
-      
-    }
+  return (
+    <div className='main'>
+        {isVisibleNav && <NavBar />}
 
-  }, [loc])
-
-  useEffect(() => {
-      const verifyAuth = async () => {
-
-          if (isLogedIn) {
-        
-            return;
-
-          }
-
-          try {
-
-            const res = await api.post('/auth/refresh');
-              
-            setAccessToken(res.data.accessToken);
-
-            setIsLogedIn(true);
-
-            setIsloading(false);
-
-          } catch (err) {
-   
-            setIsLogedIn(false);
-
-            setIsloading(false);
-
-            console.log(err)
-
-          } 
-      };
-
-      void verifyAuth();
-
-  }, []);
-
-return (
-  <div className='screen'>
-
-      {isVisibleNav && (
-        
-        <NavBar/>
-
-      )}
-
-
-      <div id="mainPage" className='mainPage'>
         <Routes>
-
-          <Route path="/" element={<Main/>} />
-          <Route path="/about" element={<About />} />
-          <Route path="/terms" element={<Terms />} />
-          <Route path="/payment" element={<Shield><Payment /></Shield>} />
-          <Route path="/loginpage" element={<LoginPage />} />
-          <Route path="/registerpage" element={<RegisterPage  />} />
-          <Route path="/forgotpage" element={<ForgotPage />} />
-          <Route path="/profedit" element={<Shield><EditProfilePage/></Shield>} />
-          <Route path="/authpage" element={<Shield><Auth /></Shield>} />
-          <Route path="/reset-password" element={<ResetPage />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-
-        </Routes>
-      </div>
-      
-
+            <Route path="/" element={<Main />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/payment" element={<Shield><Payment /></Shield>} />
+            <Route path="/loginpage" element={<LoginPage />} />
+            <Route path="/registerpage" element={<RegisterPage />} />
+            <Route path="/forgotpage" element={<ForgotPage />} />
+            <Route path="/profedit" element={<Shield><EditProfilePage /></Shield>} />
+            <Route path="/authpage" element={<Shield><Auth /></Shield>} />
+            <Route path="/reset-password" element={<ResetPage />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/keys" element={<Shield><Keys /></Shield>} />
+          </Routes>
+ 
     </div>
-
   );
 }
 
-function Main(){
-
-  const { subscriptions , isLoading } = usePub()
+function Main() {
 
   const [isSupportOpen, setIsSupportOpen] = useState(false);
   const supportRef = useRef(null);
@@ -164,151 +92,266 @@ function Main(){
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  return(
-    <main>
+  const features = [
+    {
+      icon: '💬',
+      title: 'Online Chat & IDE API Keys',
+      text: 'Chat in the web workspace or create API keys for any OpenAI-compatible IDE or tool. Both draw from the same balance.',
+    },
+    {
+      icon: '🧠',
+      title: 'Claude and GPT in One Place',
+      text: 'Switch between Claude and GPT models in the same chat or through the same API key. One account, one balance, one dashboard.',
+    },
+    {
+      icon: '💸',
+      title: 'Up to ~50% Lower Cost Than List Price*',
+      text: 'Smart request routing and prompt caching bring your effective cost to roughly half of standard API list pricing. Savings vary by usage and are shown on every message.',
+    },
+    {
+      icon: '♾️',
+      title: 'No Daily or Weekly Limits',
+      text: 'Use your monthly allowance whenever you want, even in one long session. There are no rolling 5-hour, daily, or weekly caps.',
+    },
+    {
+      icon: '🛟',
+      title: 'Never Hard-Stopped',
+      text: 'When your monthly allowance runs out, a bonus allowance on Claude Haiku or GPT nano keeps you working. Top up anytime to get the larger models back.',
+    },
+    {
+      icon: '➕',
+      title: 'Flexible Top-Ups',
+      text: 'Need more before renewal? Add extra balance in a few clicks, no plan change required.',
+    },
+    {
+      icon: '🔑',
+      title: 'API Key Dashboard',
+      text: 'Create keys with their own spending limit and expiry date, track cost per key, model, and day, and revoke any key instantly.',
+    },
+  ];
 
-      <section className='starterpage'>
-        <div className='starterpageText'>
-          <div className='orangeMini'>
-            <p>Affordable Claude API Access</p>
+  const models = [
+    {
+      badge: 'Claude · Always On',
+      tone: 'green',
+      name: 'Claude Haiku',
+      desc: 'Fast and lightweight. Great for quick questions and iteration, and it keeps you working with a bonus allowance after your balance runs out.',
+      usage: 'Lowest usage cost · fallback model',
+    },
+    {
+      badge: 'GPT · Always On',
+      tone: 'green',
+      name: 'GPT nano',
+      desc: 'The fastest and cheapest GPT option for short tasks, classification, and quick drafts. It is the fallback model when you are working with GPT and your balance runs out.',
+      usage: 'Lowest usage cost · fallback model',
+    },
+    {
+      badge: 'Everyday Coding',
+      tone: 'blue',
+      name: 'Claude Sonnet',
+      desc: 'The best balance of speed and reasoning for features, refactoring, debugging, and technical writing.',
+      usage: 'Balanced usage cost',
+    },
+    {
+      badge: 'GPT · General Purpose',
+      tone: 'blue',
+      name: 'GPT',
+      desc: 'OpenAI\'s GPT models for writing, analysis, coding, and tool use, available in the same chat and through the same API keys.',
+      usage: 'Varies by model',
+    },
+    {
+      badge: 'Deep Reasoning',
+      tone: 'purple',
+      name: 'Claude Opus',
+      desc: 'For complex architecture, tricky multi-file bugs, and heavy analysis. Our router sends a request here only when the task needs it.',
+      usage: 'High usage cost',
+    },
+    {
+      badge: 'Frontier',
+      tone: 'purple',
+      name: 'Claude Fable',
+      desc: 'Our most capable tier for the hardest problems: long-running agentic work, deep research, and demanding engineering tasks.',
+      usage: 'Highest usage cost',
+    },
+  ];
+
+  return (
+    <main className="ct-home">
+      {/* HERO */}
+      <section className="ct-split-hero">
+        <div className="ct-split-glow" aria-hidden="true"></div>
+        <div className="ct-wrap ct-split-grid">
+          <div className="ct-hero-copy">
+            <span className="ct-pill">Claude + GPT · Top-ups · Never hard-stopped</span>
+            <h1 className="ct-display">
+              Claude and GPT models.
+              <span className="ct-display-accent"> Up to ~50% lower cost.*</span>
+            </h1>
+            <p className="ct-hero-lead">
+              Chat in your browser or plug into your IDE with API keys, all from one dollar balance
+              and across both Claude and GPT models. Smart routing and caching bring your effective
+              cost to roughly half of standard API list pricing. There are no daily or weekly
+              limits, and when your monthly balance runs out a bonus allowance on Claude Haiku or
+              GPT nano keeps you going, or you can top up for more.
+            </p>
+            <div className="ct-hero-cta">
+              <a href="#subscriptions" className="ct-btn ct-btn-primary">View monthly plans</a>
+              <a href="#faq" className="ct-btn ct-btn-ghost">How usage & top-ups work</a>
+            </div>
           </div>
-          <div className='largeTitle'>
-            <p>The Ultimate Claude AI Experience.</p>
-          </div>
-          <div className='description'>
-            <p>Unlock the full potential of advanced AI with our premium chat platform. Seamlessly manage your conversations, upload documents, and enjoy lightning-fast streaming responses in a professional workspace.
-Call-to-Action Choose Your Plan / Start Chatting</p>
-          </div>
-          <a href='#subscriptions' className='buttonBlack'>Buy subscription</a>
+
+          <aside className="ct-hero-preview" aria-label="Plan overview">
+            <div className="ct-preview-top">
+              <span className="ct-preview-dot"></span>
+              <span className="ct-preview-label">Example: Pro plan</span>
+              <span className="ct-preview-tag">$20 / month</span>
+            </div>
+            <div className="ct-preview-stat">
+              <span className="ct-preview-num">0</span>
+              <span className="ct-preview-caption">Daily or weekly usage limits</span>
+            </div>
+            <ul className="ct-preview-checks">
+              <li>Claude and GPT models on one balance</li>
+              <li>One balance for online chat and IDE API keys</li>
+              <li>Bonus allowance on Haiku or GPT nano after your balance runs out</li>
+            </ul>
+            <p className="ct-preview-note">
+              *Compared with list API pricing. Savings depend on your usage.
+            </p>
+          </aside>
         </div>
       </section>
 
-      <section id='features' className='featureDiv'>
-        <div className='featureText'>
-          <div>
-            <div className='miniTitle'>
-              <p>Rich Text & Code Support:</p>
-            </div>
-            <div className='description f'>
-              <p>Enjoy beautiful Markdown rendering and syntax-highlighted code blocks, making it perfect for developers and writers alike.</p>
-            </div>
-          </div>
-          <div>
-            <div className='miniTitle'>
-              <p>Smart Context & History:</p>
-            </div>
-            <div className='description f'>
-              <p>Never lose an idea. Our intuitive sidebar automatically saves your sessions, allowing you to pick up any conversation right where you left off.</p>
-            </div>
-          </div>
-          <div>
-            <div className='miniTitle'>
-              <p>Transparent Pricing:</p>
-            </div>
-            <div className='description f'>
-              <p>No hidden fees. Pay securely via PayPal and keep track of your AI usage easily with our built-in credit system.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-            <section id='faq' className="how-credits-work-section">
-        <div className="credits-container">
-          <div className="credits-header">
-            <h2 className="credits-title">How Credits Work</h2>
-            <p className="credits-subtitle">
-              Your monthly credits give you complete freedom to choose the model that fits your task. Credits are deducted based on the actual tokens (words and characters) processed and the model you select.
+      {/* FEATURES */}
+      <section id="features" className="ct-band">
+        <div className="ct-wrap ct-aside-layout">
+          <div className="ct-aside-intro">
+            <span className="ct-kicker">How It Works</span>
+            <h2 className="ct-h2">One balance for chat, your IDE, Claude, and GPT</h2>
+            <p className="ct-muted">
+              Whether you chat in the web app or call the API from your editor, and whichever
+              model family you pick, usage draws from your monthly allowance and any extra balance
+              you add.
             </p>
           </div>
 
-          <div className="credits-grid">
-            <div className="credit-card">
-              <div className="credit-badge badge-green">Most Economical</div>
-              <h3 className="model-name">Claude Haiku</h3>
-              <p className="model-desc">Best for quick tasks, simple Q&amp;A, and fast drafts. Uses the fewest credits.</p>
-              <div className="credit-metric">
-                <span className="metric-label">Token usage</span>
-                <span className="metric-val">Lowest (1×)</span>
-              </div>
-            </div>
+          <div className="ct-feature-stack">
+            {features.map((f, idx) => (
+              <article key={f.title} className="ct-feature-row">
+                <span className="ct-feature-index">0{idx + 1}</span>
+                <div className="ct-feature-glyph">{f.icon}</div>
+                <div className="ct-feature-content">
+                  <h3 className="ct-feature-heading">{f.title}</h3>
+                  <p className="ct-feature-copy">{f.text}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            <div className="credit-card">
-              <div className="credit-badge badge-blue">Balanced &amp; Smart</div>
-              <h3 className="model-name">Claude Sonnet</h3>
-              <p className="model-desc">Great for coding, deep analysis, and writing. Consumes a moderate amount of credits.</p>
-              <div className="credit-metric">
-                <span className="metric-label">Token usage</span>
-                <span className="metric-val">Moderate (~2×)</span>
-              </div>
-            </div>
-
-            <div className="credit-card">
-              <div className="credit-badge badge-purple">Maximum Capability</div>
-              <h3 className="model-name">Claude Opus</h3>
-              <p className="model-desc">Ideal for complex reasoning, difficult math, and large documents. Consumes the most credits.</p>
-              <div className="credit-metric">
-                <span className="metric-label">Token usage</span>
-                <span className="metric-val">Highest (~5×)</span>
-              </div>
+      {/* USAGE & MODELS */}
+      <section id="faq" className="ct-band ct-band-alt">
+        <div className="ct-wrap">
+          <div className="ct-head-row">
+            <div>
+              <h2 className="ct-h2">How Usage, Savings & Top-Ups Work</h2>
+              <p className="ct-muted ct-max-w">
+                Every plan adds a monthly dollar allowance that resets each billing cycle. Requests
+                are routed to the most cost-effective model that can handle them and use prompt
+                caching where possible, so your balance goes further than at list API pricing. We
+                show the list price next to what you actually paid on every message. Lighter
+                models cost less per request, premium models cost more. You can let the router
+                choose, or pick a Claude or GPT model yourself.
+              </p>
             </div>
           </div>
 
-  
-          <div className="credits-faq-box">
-            <div className="faq-icon">💡</div>
-            <div className="faq-content">
-              <h4>Why do responses cost more than prompts?</h4>
-              <p>
-                Generating answers (output) requires significantly more computing power than reading prompts (input). 
-                Longer responses use slightly more credits than reading the same amount of text.
+          <div className="ct-model-list">
+            {models.map((m) => (
+              <article key={m.name} className="ct-model-row">
+                <div className="ct-model-main">
+                  <span className={`ct-chip ct-chip-${m.tone}`}>{m.badge}</span>
+                  <h3 className="ct-model-heading">{m.name}</h3>
+                  <p className="ct-model-copy">{m.desc}</p>
+                </div>
+                <div className="ct-model-rate">
+                  <span>Usage profile</span>
+                  <strong>{m.usage}</strong>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="ct-bonus-banner">
+            <div className="ct-bonus-icon">⚡</div>
+            <div>
+              <h4 className="ct-bonus-title">What happens when your balance runs out?</h4>
+              <p className="ct-bonus-text">
+                Nothing stops. You continue on Claude Haiku or GPT nano with a bonus allowance,
+                depending on the model family you were using, and the interface always shows which
+                model is answering. Want the larger models back right away? Top up your balance,
+                or wait for your monthly reset.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      <section id='subscriptions' className='subDiv'>
-        
-        {(Array.isArray(subscriptions) && !isLoading)  && ( 
-        <div className='subCards'>
-          {subscriptions.map((cardItem) => (
-          
-          <SubCards key={cardItem.id} title={cardItem.title} price={cardItem.price} desc={cardItem.desc} data={cardItem.data}/>
-          
-          ))}
-        </div>)}
-        {(isLoading)  && (
-          <LoadingSpinner/>
-        )}
-        <p className='desc plan'>Every plan includes all features from the lower-tier plans, plus additional benefits.</p>
+      {/* PLANS */}
+      <section id="subscriptions" className="ct-band">
+        <div className="ct-wrap">
+          <div className="ct-head-row">
+            <div>
+              <h2 className="ct-h2">Choose a monthly plan</h2>
+              <p className="ct-muted">
+                Every plan includes online chat, Claude and GPT models, API keys with per-key
+                spending limits and expiry dates, no daily or weekly limits, a monthly balance
+                reset, a Haiku / GPT nano fallback, and optional top-ups.
+              </p>
+            </div>
+          </div>
+
+          {Array.isArray(subscriptions) && (
+            <div className="ct-tier-grid">
+              {subscriptions.map((cardItem) => (
+                <SubCards
+                  key={cardItem.id}
+                  title={cardItem.title}
+                  price={cardItem.price}
+                  desc={cardItem.desc}
+                  data={cardItem.data}
+                />
+              ))}
+            </div>
+          )}
+
+          <p className="ct-muted ct-plan-note">
+            *Savings are measured against standard list API pricing and vary by usage. Model
+            availability may change over time. Claude is a trademark of Anthropic and GPT is a
+            trademark of OpenAI. We are not affiliated with or endorsed by either company.
+          </p>
+        </div>
       </section>
 
-
-
-     
-      <footer className='footer'>
-
-        <div className="c-support-widget" ref={supportRef}>
+      {/* FOOTER */}
+      <footer className="ct-foot">
+        <div className="ct-support-dock" ref={supportRef}>
           {isSupportOpen && (
-            <div className="c-support-card">
-              <div className="c-support-status">
-                <span className="c-status-dot"></span>
-                <span className="c-status-text">Support Online</span>
+            <div className="ct-support-box">
+              <div className="ct-support-online">
+                <span className="ct-support-pulse"></span>
+                <span>Support Online</span>
               </div>
-
-              <h4 className="c-support-title">Need help with your plan?</h4>
-              <p className="c-support-desc">
-                Have questions about billing, tokens, or need technical assistance? We're here to help.
+              <h4 className="ct-support-heading">Need help with billing or API keys?</h4>
+              <p className="ct-support-text">
+                Questions about plans, top-ups, models, or IDE API keys? Reach out by email.
               </p>
-
-              <div className="c-support-email-box">
-                <span className="c-email-label">Direct email</span>
-                <a href="mailto:support@yourdomain.com" className="c-email-link">
-                  nkinoxkft@gmail.com
-                </a>
+              <div className="ct-support-address">
+                <span>Direct email</span>
+                <a href="mailto:nkinoxkft@gmail.com">nkinoxkft@gmail.com</a>
               </div>
-
-              <div className="c-support-footer">
+              <div className="ct-support-sla">
                 Typical response time: <strong>under 24h</strong>
               </div>
             </div>
@@ -317,7 +360,7 @@ Call-to-Action Choose Your Plan / Start Chatting</p>
           <button
             type="button"
             onClick={() => setIsSupportOpen((prev) => !prev)}
-            className="c-support-btn"
+            className="ct-support-toggle"
             aria-label="Toggle support"
           >
             <span>💬</span>
@@ -325,191 +368,264 @@ Call-to-Action Choose Your Plan / Start Chatting</p>
           </button>
         </div>
 
-      
-        <div className='footerDiv'>
-          <div className='description d'>
-            <Link to='/about' className='textButton' >About</Link>
-          </div>
-          <div className='description d'>
-            <Link to='/terms' className='textButton' >Terms</Link>
-          </div>
-          <div className='description d'>
-            <Link className='textButton' >Privacy and Cookies Policy</Link>
-          </div>
-        </div>
-
+        <nav className="ct-foot-links">
+          <Link to="/about" className="ct-foot-link">About</Link>
+          <Link to="/terms" className="ct-foot-link">Terms</Link>
+          <Link to="/privacy" className="ct-foot-link">Privacy and Cookies Policy</Link>
+        </nav>
       </footer>
-  
-
     </main>
-
   );
-  
-
 }
 
-function SubCards( {title, price, desc, data} ) {
-
-  const { isLogedIn } = useAuth()
-
-  const { sub , isLoading } = useSub()
-
+function SubCards({ title, price, desc, data }) {
+  const { isLogedIn } = useAuth();
+  const { sub, isLoading } = useSub();
   const navigate = useNavigate();
 
-  const handlePruchase = (title, price) =>{
+  const handlePruchase = (title, price) => {
+    void navigate('/payment', { state: { plan: title, price: price, type: 'not' } });
+  };
 
-    void navigate('/payment', { state: { plan: title, price: price } });
+  const isActivePlan = isLogedIn && sub && sub.nextPlan === title;
+  const canChange = isLogedIn && sub && sub.status !== 'inactive' && sub.nextPlan !== title;
+  const canPurchase = !isLogedIn || !sub || sub.status === 'inactive';
+
+  const change = async () => {
+
+    try {
+    
+      const { data } = await api.post('/create-portal');
+      console.log(data)
+      if (!data?.url) throw new Error('Missing checkout url');
+    
+      window.location.assign(data.url); 
+      
+    } catch (err) {
+    
+      console.log(err)
+    
+    }
 
   }
 
   return (
+    <article className={`ct-tier-card ${isActivePlan ? 'ct-tier-card--active' : ''}`}>
+      <header className="ct-tier-top">
+        <h3 className="ct-tier-title">{title}</h3>
+        <div className="ct-tier-cost">
+          ${price}
+          <span className="ct-tier-per"> / month</span>
+        </div>
+        <p className="ct-tier-summary">{desc}</p>
+      </header>
 
-     <div className='subCard'>
-       <div className='cardTop'>
-         <div className='cardTitle'>
-           <p>{title}</p>
-         </div>
-         <div className='cardPrice'>
-           <p>{price}</p>
-         </div>
-       </div>
-       <div className='cardBottom'>
-         <div className='cardDesc'>
-           <p>{desc}</p>
-         </div>
-         <div className='subFeatures'>
-           <ul>
-            {data.map((item, index) => (
-            
-              <li key={item}>{item}</li>
-            
-            ))}
-           </ul>
-           {!isLoading && (
-              <div>
-                {isLogedIn && sub && sub.status !== 'inactive' && sub.nextPlan !== title && (<button type='button' className='buttonBlack p' onClick={ () => handlePruchase(title, price)}>Change plan</button>)}
-                {isLogedIn && sub && sub.nextPlan === title && (<button type='button' onClick={ () => handlePruchase(title, price)} className='buttonBlack p active' >Active subscriptions</button>)}
+      <ul className="ct-tier-perks">
+        {data.map((item) => (
+          <li key={item} className="ct-tier-perk">{item}</li>
+        ))}
+      </ul>
 
-                {(!isLogedIn || sub.status === 'inactive') && (<button type='button' className='buttonBlack p' onClick={ () => handlePruchase(title, price)}>Purchase</button>)}
+      <div className="ct-tier-actions">
+        {isLoading && <p className="ct-tier-wait">Loading…</p>}
+
+        {!isLoading && canChange && (
+          <button type="button" className="ct-btn ct-btn-secondary ct-btn-wide" onClick={() => change()}>
+            Change plan
+          </button>
+        )}
+        {!isLoading && isActivePlan && (
+          <button type="button" className="ct-btn ct-btn-current ct-btn-wide">
+            Active subscription
+          </button>
+        )}
+        {!isLoading && canPurchase && (
+          <button type="button" className="ct-btn ct-btn-secondary ct-btn-wide" onClick={() => handlePruchase(title, price)}>
+            Purchase
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function About() {
+  const details = [
+    { label: 'Name', value: 'Nkinox Kft.' },
+    { label: 'Registered Office', value: 'Hungary' },
+    { label: 'Contact Email', value: 'nkinoxkft@gmail.com' },
+    { label: 'Service Scope', value: 'AI Chat & Developer API Platform' },
+  ];
+
+  return (
+    <div className="ct-info-page">
+      <div className="ct-info-wrap">
+        <span className="ct-pill">About us</span>
+        <h1 className="ct-info-heading">More usage per dollar, without the limits</h1>
+        <p className="ct-info-lead">
+          We run a monthly AI platform for Claude and GPT models in the browser and in your IDE.
+          Smart routing and caching keep your effective cost well below list API pricing, with no
+          daily or weekly limits and a Haiku / GPT nano fallback so you are never hard-stopped.
+        </p>
+
+        <div className="ct-meta-panel">
+          <h2 className="ct-meta-heading">Platform & Company Overview</h2>
+          <dl className="ct-meta-list">
+            {details.map((d) => (
+              <div key={d.label} className="ct-meta-item">
+                <dt>{d.label}</dt>
+                <dd>{d.value}</dd>
               </div>
-           )}
-           {isLoading && (
-            <p>Loading</p>
-           )}
-         </div>
-     </div>
-   </div>
-
-
-  );
-
-}
-
-function About(){
-
-  return(
-
-    <div className='aboutBox'>
-      <div className='minitext'>
-        <p>About us</p>
-      </div>
-      <div className='miniTitle'>
-        <p>Transparency and Trust</p>
-      </div>
-      <div className='description aDesc'>
-        <p>sadjkhfagsdjkhfgaksjdfhgakjd</p>
-      </div>
-      <div className='aboutCard'>
-        <div className='miniTitle aMini'>
-          <p>Official Company Details</p>
-        </div>
-        <div className='description aDesc bet'>
-          <div>
-            <p>Name</p>
-          </div>
-          <div className='description mini'>
-            <p>asdbfkajshdfgakjhf</p>
-          </div>
-        </div>
-        <div className='description aDesc bet'>
-          <div>
-            <p>Registered Office</p>
-          </div>
-          <div className='description mini'>
-            <p>asdbfkajshdfgakjhf</p>
-          </div>
-        </div>
-        <div className='description aDesc bet'>
-          <div>
-            <p>Tax ID number</p>
-          </div>
-          <div className='description mini'>
-            <p>asdbfkajshdfgakjhf</p>
-          </div>
-        </div>
-        <div className='description aDesc bet'>
-          <div>
-            <p>Company Registration Number</p>
-          </div>
-          <div className='description mini'>
-            <p>asdbfkajshdfgakjhf</p>
-          </div>
+            ))}
+          </dl>
         </div>
       </div>
     </div>
-
   );
-
 }
 
-function Terms(){
+function Terms() {
+  const sections = [
+    {
+      num: 1,
+      title: 'Monthly Plans & Usage Allowance',
+      text: 'A monthly plan adds a set dollar usage allowance to your account each billing cycle. Usage is deducted per request depending on the model and the size of the request. Monthly allowances reset every cycle, and there are no daily or weekly limits.',
+    },
+    {
+      num: 2,
+      title: 'Models & Third-Party Providers',
+      text: 'The service gives access to models from third-party providers, currently Anthropic (Claude) and OpenAI (GPT). Model availability, names, and capabilities may change, and we may add, replace, or retire models. Your use of the service is also subject to the usage policies of the underlying providers.',
+    },
+    {
+      num: 3,
+      title: 'Pricing & Savings',
+      text: 'Our metered rates are, on average, lower than the providers\' list API prices. Actual savings depend on your usage, are not guaranteed for every request, and are shown in your dashboard and next to each message.',
+    },
+    {
+      num: 4,
+      title: 'Bonus Fallback Allowance',
+      text: 'When your monthly allowance is used up, requests continue on a lightweight fallback model (Claude Haiku or GPT nano, depending on the model family in use) within a bonus allowance included with your plan. The interface always shows which model is answering. Fallback usage is subject to fair-use and rate limits.',
+    },
+    {
+      num: 5,
+      title: 'Extra Balance Top-Ups',
+      text: 'You can add extra dollar balance at any time to restore access to all models. [Top-up validity, expiry, and refund terms: to be defined.]',
+    },
+    {
+      num: 6,
+      title: 'Online Chat & IDE API Keys',
+      text: 'Your balance can be spent in the web chat or through API keys, each with its own spending limit and expiry date. Keep your keys confidential and revoke any compromised key immediately. You are responsible for all usage under your keys.',
+    },
+    {
+      num: 7,
+      title: 'Fair Use & Abuse Prevention',
+      text: 'We may restrict or suspend accounts for fraudulent payments, chargeback abuse, key sharing, or misuse of the service.',
+    },
+  ];
 
-  return(
+  return (
+    <div className="ct-info-page">
+      <div className="ct-info-wrap ct-legal-wrap">
+        <header className="ct-legal-top">
+          <span className="ct-pill">Terms of Service</span>
+          <h1 className="ct-info-heading">Usage, Billing & Subscription Terms</h1>
+          <p className="ct-info-lead">
+            Key terms governing monthly plans, usage allowances, models, fallback usage, balance
+            top-ups, and API key usage.
+          </p>
+        </header>
 
-    <div className='terms '>
-      <div className='table'>
-        <div className='term-title-section'>
-          <div className='miniTitle-text'>
-            <p>asdasdasd</p>
-          </div>
-          <div className='largeTitle-text'>
-            <p>asdasdadajfglkjashlgkjahlgkjs</p>
-          </div>
-          <div className='description-text'>
-            <p>asdasdadsd</p>
-          </div>
-        </div>
-        <div className='parag'>
-          <div className='title-text'>
-            <p>asdasdjas dfkh asgdkjaasdsad</p>
-          </div>
-          <div className='description-text'>
-            <p>asdasdadasadfasdfakjfhagsdkfjhasgdkjfhasgkdbfjhaskgdfjhaskf hsadgfj skgadfjhasdsad</p>
-          </div>
-        </div>
-        <div className='parag'>
-          <div className='title-text'>
-            <p>asdasdjas dfkh asgdkjaasdsad</p>
-          </div>
-          <div className='description-text'>
-            <p>asdasdadasadfasdfakjfhagsdkfjhasgdkjfhasgkdbfjhaskgdfjhaskf hsadgfj skgadfjhasdsad</p>
-          </div>
-        </div>
-        <div className='parag'>
-          <div className='title-text'>
-            <p>asdasdjas dfkh asgdkjaasdsad</p>
-          </div>
-          <div className='description-text'>
-            <p>asdasdadasadfasdfakjfhagsdkfjhasgdkjfhasgkdbfjhaskgdfjhaskf hsadgfj skgadfjhasdsad</p>
-          </div>
-        </div>
+        {sections.map((sec) => (
+          <section key={sec.num} className="ct-legal-card">
+            <h2 className="ct-legal-title">
+              <span className="ct-legal-badge">{sec.num}</span>
+              {sec.title}
+            </h2>
+            <p className="ct-legal-copy">{sec.text}</p>
+          </section>
+        ))}
       </div>
     </div>
-
   );
-
 }
 
+function Privacy() {
+  return (
+    <div className="ct-info-page">
+      <div className="ct-info-wrap ct-legal-wrap">
+        <header className="ct-legal-top">
+          <span className="ct-pill">Privacy</span>
+          <h1 className="ct-info-heading">Privacy and Cookies Policy</h1>
+          <p className="ct-info-lead">
+            [Placeholder: data controller details, what data is processed (account, billing,
+            chat content, usage logs), legal bases, retention (including 8-year invoice
+            retention), processors such as model providers (Anthropic, OpenAI) and Stripe,
+            cookies, and user rights.]
+          </p>
+        </header>
+      </div>
+    </div>
+  );
+}
 
+const subscriptions = [
+  {
+    id: 1,
+    title: "Basic",
+    price: "9.99",
+    desc: "Everything you need to get started with Claude and GPT, at a price built for everyday use.",
+    data: [
+      "$9.99 of usable token credit every month",
+      "Metered at up to ~50% below list API pricing*, so it stretches to roughly $20 of list-price usage",
+      "Access to Claude Haiku, Sonnet, Opus and Fable, plus GPT models",
+      "Online chat workspace with saved conversation history",
+      "API keys for any IDE or script, drawing from the same balance",
+      "Per-key spending limits, expiry dates, and instant revocation",
+      "Cost dashboard by key, model, and day",
+      "No daily or weekly limits: use your full monthly credit whenever you want",
+      "Out of credit? Keep working on Claude Haiku or GPT nano with a plan-based allowance",
+      "Top up extra balance anytime, no plan change needed",
+      "Markdown and code syntax highlighting",
+    ],
+  },
+  {
+    id: 2,
+    title: "Pro",
+    price: "19.99",
+    desc: "More room for developers, creators, and professionals who use AI every day.",
+    data: [
+      "$19.99 of usable token credit every month",
+      "Metered at up to ~50% below list API pricing*, so it stretches to roughly $40 of list-price usage",
+      "Access to Claude Haiku, Sonnet, Opus and Fable, plus GPT models",
+      "Online chat workspace with saved conversation history",
+      "API keys for any IDE or script, drawing from the same balance",
+      "Per-key spending limits, expiry dates, and instant revocation",
+      "Cost dashboard by key, model, and day",
+      "No daily or weekly limits: use your full monthly credit whenever you want",
+      "Out of credit? Keep working on Claude Haiku or GPT nano with a larger plan-based allowance",
+      "Top up extra balance anytime, no plan change needed",
+      "Markdown and code syntax highlighting",
+    ],
+  },
+  {
+    id: 3,
+    title: "Max",
+    price: "119.99",
+    desc: "Built for power users and teams with heavy, always-on AI workloads.",
+    data: [
+      "$119.99 of usable token credit every month",
+      "Metered at up to ~50% below list API pricing*, so it stretches to roughly $240 of list-price usage",
+      "Access to Claude Haiku, Sonnet, Opus and Fable, plus GPT models",
+      "Online chat workspace with saved conversation history",
+      "API keys for any IDE or script, drawing from the same balance",
+      "Per-key spending limits, expiry dates, and instant revocation",
+      "Cost dashboard by key, model, and day",
+      "No daily or weekly limits: use your full monthly credit whenever you want",
+      "Out of credit? Keep working on Claude Haiku or GPT nano with our biggest plan-based allowance",
+      "Top up extra balance anytime, no plan change needed",
+      "Markdown and code syntax highlighting",
+    ],
+  },
+];
 
 export default App;
