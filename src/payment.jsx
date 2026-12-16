@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from './interceptor';
 import './payment.css';
-import './app.css';
 
 export function Payment() {
   const { state } = useLocation();
