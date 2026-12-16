@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, RefObject, SetStateAction } from 'react'
+import { useState, useRef, useCallback, RefObject, SetStateAction, useEffect } from 'react'
 import './BottomBar.css'
 import { Plus } from './controls/plus'
 import { Textarea } from './Textarea'
@@ -95,6 +95,8 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
     };
 
     const [prompt, setPrompt] = useState('');
+    const [selectedModel, setSelectedModel] = useState('gpt-5.4-nano');
+    const [selectedEffort, setSelectedEffort] = useState('');
 
     const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -107,6 +109,11 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
     const voiceRef = useRef(files);
     voiceRef.current = voice;
 
+    const modelRef = useRef(selectedModel);
+    modelRef.current = selectedModel;
+
+    const effortRef = useRef(selectedEffort);
+    effortRef.current = selectedEffort;
 
     const handleSend = useCallback(async ()=> {
 
@@ -127,6 +134,8 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
         const currentPrompt = promptRef.current;
         const currentFiles = filesRef.current;
         const currentVoice = voiceRef.current;
+        const currentModel = modelRef.current;
+        const currentEffort = effortRef.current;
 
         setPrompt('')
 
@@ -144,7 +153,7 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
 
         }
 
-        await sendPrompt(keys, setContent, abortControllerRef, currentPrompt, sessionId, []);
+        await sendPrompt(keys, setContent, abortControllerRef, currentPrompt, sessionId, currentModel, currentEffort);
 
         abortControllerRef.current = null;
 
@@ -156,9 +165,11 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
 
     }, [scrollDown, setStreaming, setPrompt, setContent, getSessions, sendPrompt, setSessions])
 
-    const [selectedModel, setSelectedModel] = useState('gpt-5.4-nano');
-    const [selectedEffort, setSelectedEffort] = useState('');
 
+    useEffect(() => {
+
+        console.log(selectedModel)
+    }, [selectedModel])
     return (
 
         <div 
@@ -337,7 +348,7 @@ export const uploadToR2 = async (
   } 
 };
 
-const sendPrompt = async (keys: string[], setContent: React.Dispatch<React.SetStateAction<Message[]>>,  abortControllerRef: RefObject<AbortController | null>,  prompt: string, sessionId : React.RefObject<string | null>, files : File[]) => {
+const sendPrompt = async (keys: string[], setContent: React.Dispatch<React.SetStateAction<Message[]>>,  abortControllerRef: RefObject<AbortController | null>,  prompt: string, sessionId : React.RefObject<string | null>, model: string, effort: string) => {
 
     try{
 
@@ -347,9 +358,9 @@ const sendPrompt = async (keys: string[], setContent: React.Dispatch<React.SetSt
             prompt: prompt,
             sessionId: sessionId.current,
             instruct: '',
-            model: 'gpt-6-luna',
+            model: model,
             keys: keys,
-            effort: 'medium',
+            effort: effort,
         };
         const token = getAccessToken();
         

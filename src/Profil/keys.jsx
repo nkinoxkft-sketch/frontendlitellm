@@ -344,7 +344,7 @@ export const Keys = () => {
                     <span>(select OpenAI-compatible format)</span>
                   </li>
                   <li>
-                    <strong>Base URL:</strong> <code>https://cloudifytalk.com/ide</code>{' '}
+                    <strong>Base URL:</strong> <code>https://www.cloudifytalk.com/ide</code>{' '}
                     <span>(include /v1)</span>
                   </li>
                   <li>
