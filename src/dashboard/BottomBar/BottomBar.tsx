@@ -156,7 +156,7 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
 
     }, [scrollDown, setStreaming, setPrompt, setContent, getSessions, sendPrompt, setSessions])
 
-    const [selectedModel, setSelectedModel] = useState('');
+    const [selectedModel, setSelectedModel] = useState('gpt-5.4-nano');
     const [selectedEffort, setSelectedEffort] = useState('');
 
     return (

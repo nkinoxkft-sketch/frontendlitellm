@@ -370,8 +370,9 @@ function Main() {
 
         <nav className="ct-foot-links">
           <Link to="/about" className="ct-foot-link">About</Link>
-          <Link to="/terms" className="ct-foot-link">Terms</Link>
-          <Link to="/privacy" className="ct-foot-link">Privacy and Cookies Policy</Link>
+          <Link to="/terms" className="ct-foot-link">Terms and Conditions</Link>
+          <Link to="/privacy" className="ct-foot-link">Privacy Policy</Link>
+          <Link to="/cookie" className="ct-foot-link">Cookie Policy</Link>
         </nav>
       </footer>
     </main>
@@ -394,7 +395,7 @@ function SubCards({ title, price, desc, data }) {
   const change = async () => {
 
     try {
-    
+      console.log('asd')
       const { data } = await api.post('/create-portal');
       console.log(data)
       if (!data?.url) throw new Error('Missing checkout url');
