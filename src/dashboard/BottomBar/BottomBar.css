@@ -200,3 +200,52 @@
 .bottom-bar *::-webkit-scrollbar-thumb:hover {
   background-color: color-mix(in srgb, var(--text-muted) 60%, transparent);
 }
+
+/* Engedjük, hogy a flex gyerekek a tartalmuk alá zsugorodjanak */
+.bottom-bar .controls {
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.bottom-bar .model-send-warpper {
+  min-width: 0;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}
+
+/* A hangfelvétel komponens gyökere: cseréld a class nevet a sajátodra */
+.bottom-bar .voice-recorder,
+.bottom-bar .voice-bar {
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+
+/* A modellválasztó is zsugorodhat, a felirata levágódik */
+.bottom-bar .model-send-warpper > * {
+  min-width: 0;
+}
+
+/* Kis képernyőn: a vezérlők törhetnek új sorba, a hangsáv teljes szélességet kap */
+@media (max-width: 480px) {
+  .bottom-bar {
+    min-width: 0;          /* a 300px fix minimum is okozhat túllógást */
+    padding: 10px 10px;
+  }
+
+  .bottom-bar .controls {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .bottom-bar .model-send-warpper {
+    flex: 1 1 100%;
+    gap: 6px;
+  }
+
+  .bottom-bar .voice-recorder,
+  .bottom-bar .voice-bar {
+    flex: 1 1 0;           /* kitölti a maradék helyet, de nem lóg ki */
+  }
+}
