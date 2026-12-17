@@ -9,6 +9,8 @@ import { getAccessToken, setAccessToken } from '../../interceptor'
 import VoiceRecorder from './controls/Voice'
 import ModelDropdown from '../../mode'
 import axios from 'axios'
+import { useSub } from '../../../useStates/useSub'
+import { useAuth } from '../../main'
 export const BottomBar = memo(function({setSessions, setContent, setStreaming, scrollDown, sessionId, streaming} : 
     {setSessions:React.Dispatch<React.SetStateAction<Session[]>>, setContent: React.Dispatch<React.SetStateAction<Message[]>>, setStreaming: React.Dispatch<React.SetStateAction<boolean>>, 
         scrollDown: () => void, sessionId : React.RefObject<string | null>, streaming: boolean}) {
@@ -115,9 +117,22 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
     const effortRef = useRef(selectedEffort);
     effortRef.current = selectedEffort;
 
+    const {sub} = useSub()
+    const {isLogedIn} = useAuth()
+
     const handleSend = useCallback(async ()=> {
 
-         const apiUrl = import.meta.env.VITE_API_BASE_URL;
+        if(!isLogedIn){
+            alert('You are not logged in')
+            return;
+        }
+
+        if (!sub || sub.status === 'inactive') {
+            alert('You do not have an active subscription!');
+            return;
+        }
+        
+        const apiUrl = import.meta.env.VITE_API_BASE_URL;
 
         const resfresh = await axios.post(`${apiUrl}/auth/refresh`, {}, {
           withCredentials: true 
@@ -148,7 +163,7 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
         let keys = await uploadToR2(currentFiles)
 
         if(voiceRef.current.length > 0){
-
+            console.log('asd')
             keys = await uploadToR2(currentVoice)
 
         }
