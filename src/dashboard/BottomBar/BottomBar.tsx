@@ -185,7 +185,7 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
 
         console.log(selectedModel)
     }, [selectedModel])
-    
+
     const hasVoice = voice.length > 0;
 
     return (
@@ -238,9 +238,9 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
                             selectedEffort={selectedEffort}
                         />
                     )}
-                    {!hasVoice && (
-                        <VoiceRecorder setFiles={setVoice} handleSend={handleSend} file={voice} />
-                    )}
+
+                    <VoiceRecorder setFiles={setVoice} handleSend={handleSend} file={voice} />
+                    
                     {(files.length > 0 || hasVoice || prompt) && (
                         <div>
                             <button
