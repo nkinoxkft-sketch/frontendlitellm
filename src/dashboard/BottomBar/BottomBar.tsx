@@ -100,6 +100,9 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
     const [selectedModel, setSelectedModel] = useState('gpt-5.4-nano');
     const [selectedEffort, setSelectedEffort] = useState('');
 
+    const {sub} = useSub()
+    const {isLogedIn} = useAuth()
+
     const abortControllerRef = useRef<AbortController | null>(null);
 
     const promptRef = useRef(prompt);
@@ -117,17 +120,23 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
     const effortRef = useRef(selectedEffort);
     effortRef.current = selectedEffort;
 
-    const {sub} = useSub()
-    const {isLogedIn} = useAuth()
+    const loggedRed = useRef(isLogedIn);
+    loggedRed.current = isLogedIn;
+
+    const subRef = useRef(sub);
+    subRef.current = sub;
 
     const handleSend = useCallback(async ()=> {
 
-        if(!isLogedIn){
+        const currentIslogedIn = loggedRed.current;
+        const currentSub = loggedRed.current;
+
+        if(!currentIslogedIn){
             alert('You are not logged in')
             return;
         }
 
-        if (!sub || sub.status === 'inactive') {
+        if (!currentSub || currentSub.status === 'inactive') {
             alert('You do not have an active subscription!');
             return;
         }
@@ -469,6 +478,8 @@ const porcessStream = async(response: Response, setContent: React.Dispatch<SetSt
 
         const lines = buffer.split('\n');
         buffer = lines.pop() ?? '';
+
+        console.log(lines)
 
         for (const rawLine of lines) {
 

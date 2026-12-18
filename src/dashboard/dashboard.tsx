@@ -75,6 +75,7 @@ export const Dashboard = () => {
 
     const [sessions, setSessions] = useState<Session[]>([]);
     const [content, setContent] = useState<Message[]>([])
+    const [sessionId, setSessionId] = useState<string>('');
     const sessionOffset = useRef<number>(20)
 
     const [streaming, setStreaming] = useState<boolean>(false);
@@ -107,7 +108,7 @@ export const Dashboard = () => {
     };
 
     const scrollDown = useCallback(()=> {
-
+        console.log(contentRef.current)
         requestAnimationFrame(() => {
             const el = contentRef.current;
             if (!el) return;
@@ -115,6 +116,11 @@ export const Dashboard = () => {
         });
 
     }, [])
+
+    useEffect(() => {
+      if (content.length === 0) return;
+      scrollDown();
+    }, [sessionId, content.length, scrollDown]);
 
     const isFetchingMore = useRef(false);
 
@@ -170,7 +176,7 @@ export const Dashboard = () => {
           
             <div className="navbar">
                 <DashboardBar setIsOpen={setIsOpen} setContent={setContent}  selectedSessionId={selectedSessionId} 
-                scrollDown={scrollDown} sessions={sessions} setSessions={setSessions} resetBlock={resetBlock}/>
+                scrollDown={scrollDown} sessions={sessions} setSessions={setSessions} resetBlock={resetBlock}  setSessionId={setSessionId}/>
             </div>
 
             {isOpen && (

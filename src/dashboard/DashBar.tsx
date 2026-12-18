@@ -6,8 +6,9 @@ import './DashBar.css';
 import { Message, Session, getSessions, getMessages } from "./dashboard";
 import { useSub } from "../../useStates/useSub";
 
-export const DashboardBar = memo(function({ setIsOpen, setContent, setSessions, scrollDown, resetBlock, selectedSessionId, sessions, }: 
+export const DashboardBar = memo(function({ setIsOpen, setSessionId, setContent, setSessions, scrollDown, resetBlock, selectedSessionId, sessions, }: 
   {setIsOpen: React.Dispatch<React.SetStateAction<boolean>>, setContent: React.Dispatch<React.SetStateAction<Message[]>>, 
+    setSessionId: React.Dispatch<React.SetStateAction<string>>,
     setSessions: React.Dispatch<React.SetStateAction<Session[]>>
       scrollDown: () => void, selectedSessionId: React.RefObject<string | null>, resetBlock: ()=> void, 
         sessions: Session[] }){
@@ -78,6 +79,7 @@ export const DashboardBar = memo(function({ setIsOpen, setContent, setSessions, 
   const getContent = useCallback(async (session_id: string) => {
     if(selectedSessionId.current === session_id)return;
     selectedSessionId.current = session_id;
+    setSessionId(session_id);
     const data = await getMessages(session_id, 0);
 
     if(!data.data) return;
