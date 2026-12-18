@@ -4,7 +4,9 @@ import { Auth } from './Profil/Auth';
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import { Payment } from './payment';
 import { Dashboard } from './dashboard/dashboard';
-
+import Terms from './Terms';
+import Privacy from './privacy';
+import CookiePolicy from './cookie';
 import { useSub } from '../useStates/useSub';
 import { Keys } from './Profil/keys';
 import './App.css';
@@ -17,7 +19,7 @@ import { LoginPage } from './Auth/LoginPage';
 import { RegisterPage } from './Auth/RegisterPage';
 import { ForgotPage } from './Auth/ForgotPage';
 import { EditProfilePage } from './Profil/Editpage';
-
+import './adv.css'
 import './Profil/profil.css';
 
 function App() {
@@ -71,6 +73,7 @@ function App() {
             <Route path="/reset-password" element={<ResetPage />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/keys" element={<Shield><Keys /></Shield>} />
+            <Route path="/cookie" element={<CookiePolicy />} />
           </Routes>
  
     </div>
@@ -485,89 +488,10 @@ function About() {
   );
 }
 
-function Terms() {
-  const sections = [
-    {
-      num: 1,
-      title: 'Monthly Plans & Usage Allowance',
-      text: 'A monthly plan adds a set dollar usage allowance to your account each billing cycle. Usage is deducted per request depending on the model and the size of the request. Monthly allowances reset every cycle, and there are no daily or weekly limits.',
-    },
-    {
-      num: 2,
-      title: 'Models & Third-Party Providers',
-      text: 'The service gives access to models from third-party providers, currently Anthropic (Claude) and OpenAI (GPT). Model availability, names, and capabilities may change, and we may add, replace, or retire models. Your use of the service is also subject to the usage policies of the underlying providers.',
-    },
-    {
-      num: 3,
-      title: 'Pricing & Savings',
-      text: 'Our metered rates are, on average, lower than the providers\' list API prices. Actual savings depend on your usage, are not guaranteed for every request, and are shown in your dashboard and next to each message.',
-    },
-    {
-      num: 4,
-      title: 'Bonus Fallback Allowance',
-      text: 'When your monthly allowance is used up, requests continue on a lightweight fallback model (Claude Haiku or GPT nano, depending on the model family in use) within a bonus allowance included with your plan. The interface always shows which model is answering. Fallback usage is subject to fair-use and rate limits.',
-    },
-    {
-      num: 5,
-      title: 'Extra Balance Top-Ups',
-      text: 'You can add extra dollar balance at any time to restore access to all models. [Top-up validity, expiry, and refund terms: to be defined.]',
-    },
-    {
-      num: 6,
-      title: 'Online Chat & IDE API Keys',
-      text: 'Your balance can be spent in the web chat or through API keys, each with its own spending limit and expiry date. Keep your keys confidential and revoke any compromised key immediately. You are responsible for all usage under your keys.',
-    },
-    {
-      num: 7,
-      title: 'Fair Use & Abuse Prevention',
-      text: 'We may restrict or suspend accounts for fraudulent payments, chargeback abuse, key sharing, or misuse of the service.',
-    },
-  ];
 
-  return (
-    <div className="ct-info-page">
-      <div className="ct-info-wrap ct-legal-wrap">
-        <header className="ct-legal-top">
-          <span className="ct-pill">Terms of Service</span>
-          <h1 className="ct-info-heading">Usage, Billing & Subscription Terms</h1>
-          <p className="ct-info-lead">
-            Key terms governing monthly plans, usage allowances, models, fallback usage, balance
-            top-ups, and API key usage.
-          </p>
-        </header>
 
-        {sections.map((sec) => (
-          <section key={sec.num} className="ct-legal-card">
-            <h2 className="ct-legal-title">
-              <span className="ct-legal-badge">{sec.num}</span>
-              {sec.title}
-            </h2>
-            <p className="ct-legal-copy">{sec.text}</p>
-          </section>
-        ))}
-      </div>
-    </div>
-  );
-}
 
-function Privacy() {
-  return (
-    <div className="ct-info-page">
-      <div className="ct-info-wrap ct-legal-wrap">
-        <header className="ct-legal-top">
-          <span className="ct-pill">Privacy</span>
-          <h1 className="ct-info-heading">Privacy and Cookies Policy</h1>
-          <p className="ct-info-lead">
-            [Placeholder: data controller details, what data is processed (account, billing,
-            chat content, usage logs), legal bases, retention (including 8-year invoice
-            retention), processors such as model providers (Anthropic, OpenAI) and Stripe,
-            cookies, and user rights.]
-          </p>
-        </header>
-      </div>
-    </div>
-  );
-}
+
 
 const subscriptions = [
   {
