@@ -345,7 +345,7 @@ export const Keys = () => {
                   </li>
                   <li>
                     <strong>Base URL:</strong> <code>https://www.cloudifytalk.com/ide</code>{' '}
-                    <span>(include /v1)</span>
+                    <span>(if its nesessary include /v1)</span>
                   </li>
                   <li>
                     <strong>API Key:</strong> <span>Paste your generated key</span>
