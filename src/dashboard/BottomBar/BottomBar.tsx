@@ -185,8 +185,10 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
 
         console.log(selectedModel)
     }, [selectedModel])
-    return (
+    
+    const hasVoice = voice.length > 0;
 
+    return (
         <div 
             className={`bottom-bar ${isDragging ? 'is-dragging' : ''}`}
             onPaste={handlePaste}
@@ -194,7 +196,7 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
         >
-            {files?.length > 0 && (
+            {!hasVoice && files?.length > 0 && (
                 <div className="attachments">
                     {files.map((file, idx) => (
                         <div
@@ -214,13 +216,32 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
                     ))}
                 </div>
             )}
-            <Textarea abortControllerRef={abortControllerRef} setStreaming={setStreaming} setPrompt={setPrompt} handleSend={handleSend} prompt={prompt}/>
+
+            {!hasVoice && (
+                <Textarea
+                    abortControllerRef={abortControllerRef}
+                    setStreaming={setStreaming}
+                    setPrompt={setPrompt}
+                    handleSend={handleSend}
+                    prompt={prompt}
+                />
+            )}
+
             <div className='controls'>
-                <Plus addFiles={addFiles}/>
+                {!hasVoice && <Plus addFiles={addFiles} />}
                 <div className='model-send-warpper'>
-                    <ModelDropdown selectedModel={selectedModel} setSelectedModel={setSelectedModel} setSelectedEffort={setSelectedEffort} selectedEffort={selectedEffort}/>
-                    <VoiceRecorder setFiles={setVoice} handleSend={handleSend} file={voice}/>
-                    {(files.length > 0 || voice.length > 0 || prompt) &&  (
+                    {!hasVoice && (
+                        <ModelDropdown
+                            selectedModel={selectedModel}
+                            setSelectedModel={setSelectedModel}
+                            setSelectedEffort={setSelectedEffort}
+                            selectedEffort={selectedEffort}
+                        />
+                    )}
+                    {!hasVoice && (
+                        <VoiceRecorder setFiles={setVoice} handleSend={handleSend} file={voice} />
+                    )}
+                    {(files.length > 0 || hasVoice || prompt) && (
                         <div>
                             <button
                                 type="button"
@@ -247,12 +268,10 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
                             </button>
                         </div>
                     )}
-                    
                 </div>
             </div>
         </div>
-
-    )
+    );
 
 })
 

@@ -107,8 +107,8 @@ export const Keys = () => {
   };
 
   const spendVal = Number(sub?.spend ?? 0);
-  const baseVal = Number(sub?.base || 10);
-  const usagePct = Math.min(100, Math.max(0, (spendVal / baseVal) * 100));
+  const baseVal = Number(sub?.base || 0);
+  const usagePct = baseVal > 0 ? Math.min(100, Math.max(0, (spendVal / baseVal) * 100)) : 0;
   const keysList = Array.isArray(sub?.api_keys_data) ? sub.api_keys_data : [];
 
   return (
