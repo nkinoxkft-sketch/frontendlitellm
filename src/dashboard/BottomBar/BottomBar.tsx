@@ -479,8 +479,6 @@ const porcessStream = async(response: Response, setContent: React.Dispatch<SetSt
         const lines = buffer.split('\n');
         buffer = lines.pop() ?? '';
 
-        console.log(lines)
-
         for (const rawLine of lines) {
 
             const line = rawLine.trim();

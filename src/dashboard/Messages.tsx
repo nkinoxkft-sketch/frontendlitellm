@@ -18,16 +18,38 @@ function splitIntoBlocks(markdown: string): string[] {
 
 }
 
-const MarkDownMemoRow = memo(function MarkDownMemoRow({ content, id }: { content: string, id: string}){
-  return(
-    <div className="gemini-markdown">
-        <Markdown rehypePlugins={[rehypeHighlight]} remarkPlugins={[remarkGfm]}>
-            {content}
-        </Markdown>
+const MarkDownMemoRow = memo(function MarkDownMemoRow({ content, id }: { content: string; id: string }) {
+  return (
+    <div className="gemini-markdown" data-message-id={id}>
+      <Markdown
+        rehypePlugins={[rehypeHighlight]}
+        remarkPlugins={[remarkGfm]}
+        components={{
+          img: ({ src, alt }) => {
+            if (!src) return null;
+            return (
+              <a
+                href={src}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block my-2"
+              >
+                <img
+                  src={src}
+                  alt={alt || 'generated image'}
+                  className="max-w-full rounded-lg cursor-pointer"
+                  loading="lazy"
+                />
+              </a>
+            );
+          },
+        }}
+      >
+        {content}
+      </Markdown>
     </div>
-  )
-
-})
+  );
+});
 
 const ProcessStream = ( { content, id } : { content: string, id: number | string} ) => {
 
@@ -47,7 +69,7 @@ const ProcessStream = ( { content, id } : { content: string, id: number | string
 export const Messages = memo(function Messages({content, streaming}: { content: Message[], streaming: boolean }){
 
     const items = Array.isArray(content) ? content : [];
-
+    
     return (
         <div className="messages-container">
             {items.map((item, idx) => {
