@@ -51,6 +51,7 @@ export const LoginPage = () =>{
     try{
 
       resetTurnstile()
+      console.log(data['cf'])
 
       const response = await axios.post('/api/login',{
 
