@@ -90,7 +90,7 @@ export const ForgotPage = () =>{
 
             await api.post('/forgot',
 
-                { email: data.email, cloud: data['cf'] }
+                { email: data.email, cfToken: data['cf'] }
 
             );
 

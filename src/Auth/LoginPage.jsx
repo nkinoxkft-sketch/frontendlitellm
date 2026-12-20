@@ -11,6 +11,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { BackendError } from '../errors';
 import './auth.css';
+import { GoogleLogin } from '@react-oauth/google';
 const loginSchema = z.object({
 
   email: z.email({ message: 'Invalid email address format!' }),
@@ -53,7 +54,7 @@ export const LoginPage = () =>{
 
       const response = await axios.post('/api/login',{
 
-        email: data.email, password: data.password, cloud: data['cf']
+        email: data.email, password: data.password, cfToken: data['cf']
 
       }, { withCredentials: true});
 

@@ -60,7 +60,7 @@ export const RegisterPage = () =>{
 
             const response = await api.post('/register',{
 
-                email: data.email, userName: data.username, password: data.password, passwordAgain: data.passwordAgain, cloud: data['cf'] 
+                email: data.email, userName: data.username, password: data.password, passwordAgain: data.passwordAgain, cfToken: data['cf'] 
 
             }, { withCredentials: true});
 
