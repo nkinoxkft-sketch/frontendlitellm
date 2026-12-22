@@ -243,7 +243,7 @@ const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
           </button>
         </div>
 
-        {isLogedIn && remaining &&(
+        {isLogedIn && remaining && sub.status !== 'inactive' &&(
           <div className="plan-card">
             <div className="plan-head">
               <span className="plan-status">

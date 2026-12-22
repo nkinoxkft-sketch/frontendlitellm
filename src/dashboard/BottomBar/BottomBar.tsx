@@ -5,7 +5,7 @@ import { Textarea } from './Textarea'
 import { Message, Session, getSessions } from '../dashboard'
 import { memo } from 'react'
 import { isAllowedType, isImage, MAX_FILE_SIZE, compressImage } from './Files'
-import { getAccessToken, setAccessToken } from '../../interceptor'
+import { getAccessToken, refreshAccessToken, setAccessToken } from '../../interceptor'
 import VoiceRecorder from './controls/Voice'
 import ModelDropdown from '../../mode'
 import axios from 'axios'
@@ -129,25 +129,15 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
     const handleSend = useCallback(async ()=> {
 
         const currentIslogedIn = loggedRed.current;
-        const currentSub = loggedRed.current;
+        const currentSub = subRef.current;
 
         if(!currentIslogedIn){
             alert('You are not logged in')
             return;
         }
 
-        if (!currentSub || currentSub.status === 'inactive') {
-            alert('You do not have an active subscription!');
-            return;
-        }
+  
         
-        const apiUrl = import.meta.env.VITE_API_BASE_URL;
-
-        const resfresh = await axios.post(`${apiUrl}/auth/refresh`, {}, {
-          withCredentials: true 
-        });
-
-        setAccessToken(resfresh.data.accessToken);
 
         scrollDown();
 
@@ -330,7 +320,7 @@ export const uploadToR2 = async (
 
   try {
     // 1. Lépés: presigned uploadUrl-ek lekérése a backendtől az összes fájlra egyszerre
-    const urlRes = await fetch("/api/getUploadUrl", {
+    const urlRes = await authFetch("/api/getUploadUrl", {
       method: "POST",
       headers,
       body: JSON.stringify({
@@ -406,7 +396,7 @@ const sendPrompt = async (keys: string[], setContent: React.Dispatch<React.SetSt
             effort: effort,
         };
         const token = getAccessToken();
-        
+
         const fetchConfig = {
             method: 'POST',
             signal: abortControllerRef.current.signal,
@@ -417,7 +407,7 @@ const sendPrompt = async (keys: string[], setContent: React.Dispatch<React.SetSt
             body: JSON.stringify(data)
         };
 
-        const response = await fetch('/api/ask', fetchConfig);
+        const response = await authFetch('/api/ask', fetchConfig);
 
         await porcessStream(response, setContent, sessionId);
 
@@ -545,3 +535,31 @@ const porcessStream = async(response: Response, setContent: React.Dispatch<SetSt
     }
 
 }
+export const authFetch = async (
+  input: RequestInfo | URL,
+  init: RequestInit = {}
+): Promise<Response> => {
+  const doFetch = (): Promise<Response> => {
+    const token = getAccessToken();
+    const headers = new Headers(init.headers);
+
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    return fetch(input, { ...init, headers });
+  };
+
+  let res = await doFetch();
+
+  if (res.status === 401 || res.status === 403) {
+    try {
+      await refreshAccessToken(); // shared, single-flight
+    } catch {
+      return res; // the session has really expired
+    }
+    res = await doFetch();
+  }
+
+  return res;
+};

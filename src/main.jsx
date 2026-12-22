@@ -11,7 +11,7 @@ const queryClient = new QueryClient();
 import { createContext, useState, useContext } from 'react';
 
 import { useMemo } from 'react'
-import { setAccessToken } from './interceptor.jsx'
+import { refreshAccessToken } from './interceptor.jsx'
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -20,24 +20,19 @@ export const AuthProvider = ({ children }) => {
 
     // --- ITT VOLT A HIÁNYZÓ LOGIKA ---
     useEffect(() => {
+      const verifyAuth = async () => {
+        try {
+          await refreshAccessToken(); // sets the token internally
+          setIsLogedIn(true);
+        } catch (err) {
+          setIsLogedIn(false);
+          console.log('No valid session:', err);
+        } finally {
+          setIsloading(false);
+        }
+      };
 
-      console.log('refresh')
-        const verifyAuth = async () => {
-            try {
-                const res = await api.post('/auth/refresh');
-                // Ha sikeres a refresh, beállítjuk a tokent (ha szükséges) és a státuszt
-                setAccessToken(res.data.accessToken); 
-                setIsLogedIn(true);
-            } catch (err) {
-                setIsLogedIn(false);
-                console.log("Nincs érvényes munkamenet:", err);
-            } finally {
-                // Akár sikeres, akár hibás, a betöltésnek vége
-                setIsloading(false);
-            }
-        };
-
-        void verifyAuth();
+      void verifyAuth();
     }, []);
     // ---------------------------------
 
