@@ -41,15 +41,12 @@ export const ResetPage = () =>{
     mode: 'onTouched',
   });
 
-
+  const [searchParams] = useSearchParams();
   const onSubmit = async (dataInput) => {
     
     setIsSubmitting(true);
     setServerError("");
     setSuccessMessage("");
-
-
-    const [searchParams] = useSearchParams();
     const token = searchParams.get('token');
 
     try {
