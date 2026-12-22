@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import './auth.css';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
@@ -48,9 +48,13 @@ export const ResetPage = () =>{
     setServerError("");
     setSuccessMessage("");
 
-    try {
 
+    const [searchParams] = useSearchParams();
+    const token = searchParams.get('token');
+
+    try {
       const response = await api.post('/reset-password', {
+        token: token,
         password: dataInput.password,
       });
 
