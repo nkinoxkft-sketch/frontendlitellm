@@ -105,7 +105,7 @@ export const RegisterPage = () =>{
         if (window.turnstile && turnstileRef.current && !widgetId.current) {
         widgetId.current = window.turnstile.render(turnstileRef.current, {
             sitekey: import.meta.env.VITE_SITE,
-            appearance: 'interaction-only',
+            appearance: 'always',
             callback: (token) => {
             setValue('cf', token, { shouldValidate: true, shouldDirty: true });
             },
