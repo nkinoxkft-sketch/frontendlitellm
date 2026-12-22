@@ -115,6 +115,32 @@
   gap: 10px;
 }
 
+/* Reset password / inline action sor */
+.cas-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--ct-r-sm, 8px);
+  border: 1px solid var(--cas-line);
+  background: var(--cas-surface-2);
+}
+
+.cas-action-copy {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--cas-muted);
+  line-height: 1.45;
+  min-width: 0;
+}
+
+.cas-action-copy strong {
+  color: var(--cas-ink);
+  font-weight: 600;
+  word-break: break-word;
+}
+
 .cas-input {
   flex: 1;
   min-width: 0;
@@ -188,6 +214,7 @@
   font-size: 0.88rem;
   font-weight: 600;
   white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   border: 1px solid transparent;
   box-sizing: border-box;
@@ -197,6 +224,11 @@
     color var(--ct-ease, 0.16s ease-out),
     box-shadow var(--ct-ease, 0.16s ease-out),
     opacity var(--ct-ease, 0.16s ease-out);
+}
+
+.cas-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--cas-accent-soft);
 }
 
 .cas-btn:active:not(:disabled) {
@@ -226,6 +258,7 @@
 
 .cas-btn--ghost:hover:not(:disabled) {
   background: #292930;
+  border-color: var(--cas-accent);
 }
 
 .cas-btn--danger {
@@ -297,6 +330,7 @@
   }
 
   .cas-input-row,
+  .cas-action-row,
   .cas-danger-card {
     flex-direction: column;
     align-items: stretch;

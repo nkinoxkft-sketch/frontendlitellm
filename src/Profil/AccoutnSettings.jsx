@@ -24,6 +24,9 @@ export const AccountSettings = () => {
   const [submitErrorUser, setSubmitErrorUser] = useState(null);
   const [successUser, setSuccessUser] = useState(false);
   const [submitErrorEmail, setSubmitErrorEmail] = useState(null);
+  const [submitErrorReset, setSubmitErrorReset] = useState(null);
+  const [successReset, setSuccessReset] = useState(false);
+  const [isSendingReset, setIsSendingReset] = useState(false);
   const [submitErrorDelete, setSubmitErrorDelete] = useState(null);
   const [isConfirmDelete, setIsConfirmDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -94,6 +97,31 @@ export const AccountSettings = () => {
         err.response?.data?.message ||
         'Could not start email update.';
       setSubmitErrorEmail(msg);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    setSubmitErrorReset(null);
+    setSuccessReset(false);
+
+    if (!user?.email) {
+      setSubmitErrorReset('No e-mail address found for this account.');
+      return;
+    }
+
+    setIsSendingReset(true);
+    try {
+      await api.post('/reset');
+      setSuccessReset(true);
+    } catch (err) {
+      console.error(err);
+      const msg =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        'Could not send password reset email.';
+      setSubmitErrorReset(msg);
+    } finally {
+      setIsSendingReset(false);
     }
   };
 
@@ -243,6 +271,45 @@ export const AccountSettings = () => {
                   </div>
                 )}
               </form>
+
+              <hr className="cas-divider" />
+
+              {/* Reset password */}
+              <div className="cas-form">
+                <div className="cas-field">
+                  <label className="cas-label">Password</label>
+                  <div className="cas-action-row">
+                    <p className="cas-action-copy">
+                      Send a password reset link to{' '}
+                      <strong>{user?.email || 'your e-mail address'}</strong>.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleResetPassword}
+                      disabled={isSendingReset || !user?.email}
+                      className="cas-btn cas-btn--ghost"
+                    >
+                      {isSendingReset ? 'Sending…' : 'Reset Password'}
+                    </button>
+                  </div>
+
+                </div>
+
+                {(submitErrorReset || successReset) && (
+                  <div className="cas-feedback">
+                    {submitErrorReset && (
+                      <span className="cas-error" role="alert">
+                        {submitErrorReset}
+                      </span>
+                    )}
+                    {successReset && (
+                      <span className="cas-success" role="status">
+                        ✓ Reset e-mail sent. Check your inbox.
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </section>
 
