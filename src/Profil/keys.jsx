@@ -415,10 +415,10 @@ const MODEL_GROUPS = [
   {
     title: 'Claude',
     models: [
-      { id: 'claude-fable', desc: 'Most capable tier for long-running agentic work and the hardest problems.' },
-      { id: 'claude-opus', desc: 'Deep reasoning for complex logic and multi-file debugging.' },
-      { id: 'claude-sonnet', desc: 'Balanced speed and capability for everyday coding.' },
-      { id: 'claude-haiku', desc: 'Fast, low-cost model for quick queries and fallback.' },
+      { id: 'claude-fable-5-1', desc: 'Most capable tier for long-running agentic work and the hardest problems.' },
+      { id: 'claude-opus-5-6', desc: 'Deep reasoning for complex logic and multi-file debugging.' },
+      { id: 'claude-sonnet-5-6', desc: 'Balanced speed and capability for everyday coding.' },
+      { id: 'claude-haiku-5-5', desc: 'Fast, low-cost model for quick queries and fallback.' },
     ],
   },
   {

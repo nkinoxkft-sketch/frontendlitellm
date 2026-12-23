@@ -27,8 +27,8 @@ const MODEL_GROUPS = {
       efforts: ['low', 'medium', 'high', 'max'],
     },
     {
-      id: 'claude-sonnet-5-5',
-      label: 'Claude Sonnet 5.5',
+      id: 'claude-sonnet-5-6',
+      label: 'Claude Sonnet 5.6',
       desc: 'Balanced coding and analysis',
       efforts: ['low', 'medium', 'high', 'max'],
     },
@@ -39,8 +39,8 @@ const MODEL_GROUPS = {
       efforts: ['low', 'medium', 'high', 'max'],
     },
     {
-      id: 'claude-opus-5-5',
-      label: 'Claude Opus 5.5',
+      id: 'claude-opus-5-6',
+      label: 'Claude Opus 5.6',
       desc: 'Complex, deep reasoning tasks',
       efforts: ['low', 'medium', 'high', 'max'],
     },

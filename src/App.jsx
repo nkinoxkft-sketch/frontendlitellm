@@ -22,6 +22,8 @@ import { EditProfilePage } from './Profil/Editpage';
 import './adv.css'
 import './Profil/profil.css';
 
+
+const WINTER_SALE = false;
 function App() {
   const [isVisibleNav, setIsVisibleNav] = useState(false);
   const loc = useLocation();
@@ -124,7 +126,7 @@ function Main() {
     {
       icon: '➕',
       title: 'Flexible Top-Ups',
-      text: 'Need more before renewal? Add extra balance in a few clicks, no plan change required.',
+      text: 'Need more before renewal? Add any amount in a few clicks, no plan change required. Winter Sale buyers pay no fee on top-ups for 12 months: you pay the amount plus tax and get the full amount in token credit.',
     },
     {
       icon: '🔑',
@@ -178,8 +180,42 @@ function Main() {
     },
   ];
 
+  const [showWinterSale, setShowWinterSale] = useState(true);
+
   return (
     <main className="ct-home">
+
+      {showWinterSale && (
+        <div className="ct-promo-bar" role="region" aria-label="Winter Sale promotion">
+          <div className="ct-wrap ct-promo-inner">
+            <div className="ct-promo-big">
+              <span className="ct-promo-big-num">10%</span>
+              <span className="ct-promo-big-off">CHEAPER</span>
+            </div>
+
+            <div className="ct-promo-copy">
+              <span className="ct-promo-badge">❄ Winter Sale</span>
+              <strong className="ct-promo-title">Buy during the sale, save 10% every month for a year</strong>
+              <span className="ct-promo-text">
+                Pay 0 platform fee for 12 months, on your plan and top-ups. Only tax is added.
+                After the Winter Sale, new buyers pay the regular price.
+              </span>
+            </div>
+
+            <a href="#subscriptions" className="ct-promo-link">Claim offer →</a>
+
+            <button
+              type="button"
+              className="ct-promo-close"
+              aria-label="Dismiss Winter Sale banner"
+              onClick={() => setShowWinterSale(false)}
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* HERO */}
       <section className="ct-split-hero">
         <div className="ct-split-glow" aria-hidden="true"></div>
@@ -398,9 +434,8 @@ function SubCards({ title, price, desc, data }) {
   const change = async () => {
 
     try {
-      console.log('asd')
       const { data } = await api.post('/create-portal');
-      console.log(data)
+  
       if (!data?.url) throw new Error('Missing checkout url');
     
       window.location.assign(data.url); 
@@ -412,15 +447,16 @@ function SubCards({ title, price, desc, data }) {
     }
 
   }
-
+  
   return (
     <article className={`ct-tier-card ${isActivePlan ? 'ct-tier-card--active' : ''}`}>
       <header className="ct-tier-top">
         <h3 className="ct-tier-title">{title}</h3>
         <div className="ct-tier-cost">
-          ${price}
-          <span className="ct-tier-per"> / month</span>
-        </div>
+            ${price}
+            <span className="ct-tier-per"> / month</span>
+          </div>
+        <span className="ct-tier-promo">❄ 0% FEE · 12 months</span>
         <p className="ct-tier-summary">{desc}</p>
       </header>
 
@@ -447,6 +483,7 @@ function SubCards({ title, price, desc, data }) {
           <button type="button" className="ct-btn ct-btn-secondary ct-btn-wide" onClick={() => handlePruchase(title, price)}>
             Purchase
           </button>
+          
         )}
       </div>
     </article>

@@ -136,6 +136,10 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
             return;
         }
 
+        if(!currentSub){
+            alert('There is no active subscription')
+            return;
+        }
   
         
 
