@@ -59,8 +59,8 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    if ((error.response?.status === 403 || error.response?.status === 401 ) && !originalRequest._retry) {
-      console.log('asd')
+    if ((error.response?.status === 403 || error.response?.status === 401 ) && !originalRequest._retry && error.response.data.code === "TOKEN") {
+
       originalRequest._retry = true;
 
       try {
