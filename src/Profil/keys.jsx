@@ -358,15 +358,15 @@ export const Keys = () => {
                 <h4 className="kx-guide-sub">1. Connection Settings</h4>
                 <ul className="kx-guide-list">
                   <li>
-                    <strong>Provider:</strong> <code>OpenAI</code>{' '}
-                    <span>(select OpenAI-compatible format)</span>
+                    <strong>Provider:</strong> <code>OpenAI Compatible</code>{' '}
+                    <span>(or <code>OpenAI</code>)</span>
                   </li>
                   <li>
                     <strong>Base URL:</strong> <code>https://www.cloudifytalk.com/ide</code>{' '}
-                    <span>(if its nesessary include /v1)</span>
+                    <span>(append <code>/v1</code> if required by your client)</span>
                   </li>
                   <li>
-                    <strong>API Key:</strong> <span>Paste your generated key</span>
+                    <strong>API Key:</strong> <span>Paste your generated API key</span>
                   </li>
                   <li>
                     <strong>Model:</strong> <span>Use any model ID from the list below</span>
@@ -374,26 +374,7 @@ export const Keys = () => {
                 </ul>
               </div>
 
-              <div className="kx-guide-block">
-                <h4 className="kx-guide-sub">2. Available Models</h4>
-                <div className="kx-tip" role="note">
-                  <strong>Tip: use a router for the best price.</strong>
-                  <span>
-                    <code>smart-router</code> and <code>smart-router-gpt</code> pick the most cost-effective
-                    model that can handle each request and use prompt caching, which is how you reach up to
-                    ~50% below list API pricing.* Picking a specific model directly gives you full control, but
-                    not the best rate.
-                  </span>
-                </div>
-
-                <p className="kx-card-hint kx-model-note">
-                  When your balance runs out, requests continue on <code>claude-haiku</code> or{' '}
-                  <code>gpt-5.4-nano</code> with a bonus allowance, depending on the model family you use.
-                </p>
-                <p className="kx-card-hint kx-model-note">
-                  *Compared with list API pricing. Savings depend on your usage and the type of requests.
-                </p>
-              </div>
+              
             </section>
           </aside>
         </div>
