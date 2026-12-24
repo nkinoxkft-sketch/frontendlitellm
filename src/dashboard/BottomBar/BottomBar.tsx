@@ -139,9 +139,7 @@ export const BottomBar = memo(function({setSessions, setContent, setStreaming, s
         if(!currentSub){
             alert('There is no active subscription')
             return;
-        }
-  
-        
+        }      
 
         scrollDown();
 

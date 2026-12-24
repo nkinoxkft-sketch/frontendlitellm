@@ -4,6 +4,8 @@ import { useSub } from '../../useStates/useSub';
 import { api } from '../interceptor';
 import { useQueryClient } from '@tanstack/react-query';
 import { BackendError } from '../errors';
+import { AvailableModels } from './AvailableModels';
+
 
 export const Keys = () => {
   const [freshKey, setFreshKey] = useState('');
@@ -111,10 +113,26 @@ export const Keys = () => {
   const usagePct = baseVal > 0 ? Math.min(100, Math.max(0, (spendVal / baseVal) * 100)) : 0;
   const keysList = Array.isArray(sub?.api_keys_data) ? sub.api_keys_data : [];
 
+  const [view, setView] = useState('keys');
+
   return (
     <div className="kx-shell">
       <div className="kx-inner">
         <header className="kx-header">
+          <div className="kx-tabs" role="tablist">
+            {[['keys', 'API Keys'], ['models', 'Models']].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={view === id}
+                className={`kx-tab ${view === id ? 'active' : ''}`}
+                onClick={() => setView(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <div>
             <h2 className="kx-title">API Keys &amp; IDE Access</h2>
             <p className="kx-subtitle">
@@ -131,7 +149,7 @@ export const Keys = () => {
             {isRefreshing ? 'Refreshing…' : '🔄 Refresh Data'}
           </button>
         </header>
-
+            
         {freshKey && (
           <div className="kx-secret-banner" role="status">
             <div className="kx-secret-copy">
@@ -148,7 +166,7 @@ export const Keys = () => {
             </button>
           </div>
         )}
-
+      {view === 'keys' && (
         <div className="kx-grid">
           {/* BAL OSZLOP: Használati sáv, Top-Up és Aktív kulcsok */}
           <div className="kx-col-primary">
@@ -368,20 +386,6 @@ export const Keys = () => {
                   </span>
                 </div>
 
-                {MODEL_GROUPS.map((group) => (
-                  <div key={group.title} className="kx-model-group">
-                    <h5 className="kx-model-group-title">{group.title}</h5>
-                    <ul className="kx-model-guide">
-                      {group.models.map((m) => (
-                        <li key={m.id}>
-                          <code>{m.id}</code>
-                          <span>{m.desc}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-
                 <p className="kx-card-hint kx-model-note">
                   When your balance runs out, requests continue on <code>claude-haiku</code> or{' '}
                   <code>gpt-5.4-nano</code> with a bonus allowance, depending on the model family you use.
@@ -393,45 +397,34 @@ export const Keys = () => {
             </section>
           </aside>
         </div>
+        )}
+
+        {view === 'models' && (
+          <>
+            <section className="kx-card">
+              <div className="kx-tip" role="note">
+                <strong>Tip: use a router for the best price.</strong>{' '}
+                <span>
+                  <code>smart-router</code> and <code>smart-router-gpt</code> pick the most
+                  cost-effective model that can handle each request and use prompt caching, which is
+                  how you reach up to ~50% below list API pricing.* Picking a specific model directly
+                  gives you full control, but not the best rate.
+                </span>
+              </div>
+
+              <p className="kx-card-hint kx-model-note">
+                When your balance runs out, requests continue on <code>claude-haiku</code> or{' '}
+                <code>gpt-nano</code> with a bonus allowance, depending on the model family you use.
+              </p>
+              <p className="kx-card-hint kx-model-note">
+                *Compared with list API pricing. Savings depend on your usage and the type of requests.
+              </p>
+            </section>
+
+            <AvailableModels />
+          </>
+        )}
       </div>
     </div>
   );
 };
-
-const MODEL_GROUPS = [
-  {
-  title: 'Auto routing · best pricing',
-    models: [
-      {
-        id: 'smart-router',
-        desc: 'Routes each request to the right Claude model. Best pricing we offer: up to ~50% below list price.*',
-      },
-      {
-        id: 'smart-router-gpt',
-        desc: 'Routes each request to the right GPT model. Best pricing we offer: up to ~50% below list price.*',
-      },
-    ],
-  },
-  {
-    title: 'Claude',
-    models: [
-      { id: 'claude-fable-5-1', desc: 'Most capable tier for long-running agentic work and the hardest problems.' },
-      { id: 'claude-opus-5-6', desc: 'Deep reasoning for complex logic and multi-file debugging.' },
-      { id: 'claude-sonnet-5-6', desc: 'Balanced speed and capability for everyday coding.' },
-      { id: 'claude-haiku-5-5', desc: 'Fast, low-cost model for quick queries and fallback.' },
-    ],
-  },
-  {
-    title: 'GPT',
-    models: [
-      { id: 'gpt-6.2-sol', desc: 'Latest-generation GPT for demanding coding and analysis.' },
-      { id: 'gpt-6.2-astra', desc: 'Latest-generation GPT for general-purpose work.' },
-      { id: 'gpt-6.1-terra', desc: 'Strong all-round GPT for coding, writing, and tool use.' },
-      { id: 'gpt-6-luna', desc: 'Efficient GPT for everyday tasks.' },
-      { id: 'gpt-5.5-pro', desc: 'Deep reasoning for complex, multi-step problems.' },
-      { id: 'gpt-5.5', desc: 'Capable GPT for coding, analysis, and tool use.' },
-      { id: 'gpt-5.4-mini', desc: 'Balanced speed and cost for everyday tasks.' },
-      { id: 'gpt-5.4-nano', desc: 'Fastest and cheapest GPT, also used as fallback.' },
-    ],
-  },
-];

@@ -1,0 +1,74 @@
+/* A --kx-* változókat az api.css .kx-shell blokkjából örökli */
+.kx-models { margin-top: 28px; }
+
+.kx-models-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.kx-models-head .kx-list-head { margin: 0; }
+.kx-models-search { max-width: 280px; }
+
+.kx-models-group { margin-top: 22px; }
+.kx-models-group-title {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--kx-dim);
+}
+
+.kx-models-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 10px;
+}
+
+.kx-model-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--kx-bg);
+  border: 1px solid var(--kx-line);
+  border-radius: var(--kx-radius-sm);
+  transition: border-color 0.16s ease-out;
+}
+.kx-model-item:hover { border-color: var(--kx-accent); }
+
+.kx-model-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.kx-model-id {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.85rem;
+  color: var(--kx-ink);
+  word-break: break-all;
+}
+.kx-model-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--kx-muted);
+}
+.kx-model-efforts { display: flex; flex-wrap: wrap; gap: 4px; }
+.kx-model-effort {
+  font-size: 0.72rem;
+  padding: 1px 8px;
+  border-radius: 9999px;
+  background: var(--kx-accent-tint);
+  color: var(--kx-accent);
+}
+
+@media (max-width: 600px) {
+  .kx-models-search { max-width: none; }
+}
